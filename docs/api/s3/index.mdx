@@ -28,7 +28,8 @@ tools, and libraries with Tigris.
 The compatibility data on this page comes from the
 [S3 API compatibility test suite](https://github.com/tigrisdata-community/s3-api-compat-tests)
 
-(AWS Go SDK v2), run against every provider on 2026-11-27. Each run creates a
+(AWS Go SDK v2), run against Tigris, Cloudflare R2, and Google Cloud Storage on
+2026-11-27 and against Neon Object Storage on 2026-11-30. Each run creates a
 temporary bucket and a second bucket with versioning enabled, runs every test,
 and deletes both. A test checks the effect of its operation: a write is read
 back, a condition that must fail is sent and must fail with the S3 status or
@@ -37,13 +38,13 @@ accepts a request and ignores it does not pass. Skipped tests are tests that did
 not apply, for example the versioning tests on a provider that cannot create a
 bucket with versioning enabled. The suite includes 17 tests of
 [temporary credentials](/docs/iam/temporary-credentials/) from the AWS STS
-`GetFederationToken` API. These tests are skipped on Cloudflare R2 and Google
-Cloud Storage, which have no AWS STS endpoint.
+`GetFederationToken` API. These tests are skipped on Cloudflare R2, Google Cloud
+Storage, and Neon Object Storage, which have no AWS STS endpoint.
 
 | Provider                 | Passed | Failed | Skipped | Total | Score |
 | ------------------------ | ------ | ------ | ------- | ----- | ----- |
 | **Tigris**               | 100    | 11     | 0       | 111   | 90%   |
-| **Neon Object Storage**  | 63     | 31     | 0       | 94    | 67%   |
+| **Neon Object Storage**  | 63     | 31     | 17      | 111   | 57%   |
 | **Cloudflare R2**        | 53     | 31     | 27      | 111   | 48%   |
 | **Google Cloud Storage** | 48     | 46     | 17      | 111   | 43%   |
 

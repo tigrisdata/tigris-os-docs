@@ -20,6 +20,9 @@ t3 b c [name] [flags]
 | `--enable-snapshots`, `-s`           | No       | `false`    | Enable snapshots for the bucket                                                                                                                                                                                                                  |
 | `--allow-object-acl`                 | No       | `false`    | Allow per-object ACLs on the bucket                                                                                                                                                                                                              |
 | `--enable-directory-listing`         | No       | `false`    | Enable directory listing, relevant for public buckets                                                                                                                                                                                            |
+| `--global-user-metadata`             | No       | `false`    | Replicate object user metadata to every region so metadata listings work from anywhere. Cannot be changed after creation. See [global user metadata](/docs/objects/global-user-metadata/)                                                        |
+| `--soft-delete`                      | No       | `false`    | Enable [soft delete](/docs/buckets/soft-delete/) so deleted objects can be recovered within the retention window. Requires `--retention-days`. Change it later with [`buckets set --soft-delete`](./set.mdx)                                     |
+| `--retention-days`                   | No       | —          | Number of days (7-90) to retain soft-deleted objects. Requires `--soft-delete`                                                                                                                                                                   |
 | `--default-tier`, `-t`               | No       | `STANDARD` | Default storage tier. Options: `STANDARD` (Standard), `STANDARD_IA` (Infrequent Access), `GLACIER` (Archive), `GLACIER_IR` (Instant Retrieval Archive)                                                                                           |
 | `--locations`, `-l`                  | No       | `global`   | Bucket location. Options: `global`, `usa`, `eur`, `ams`, `fra`, `gru`, `iad`, `jnb`, `lhr`, `nrt`, `ord`, `sin`, `sjc`, `syd`. Supports comma-separated values for dual region (e.g. `ams,fra`). See [locations docs](/docs/buckets/locations/). |
 | `--fork-of`, `--fork`                | No       | —          | Create this bucket as a fork (copy-on-write clone) of the named source bucket                                                                                                                                                                    |
@@ -44,6 +47,12 @@ tigris buckets create my-bucket --allow-object-acl
 
 # Create a public bucket with directory listing enabled
 tigris buckets create my-bucket --public --enable-directory-listing
+
+# Replicate object user metadata to every region
+tigris buckets create my-bucket --global-user-metadata
+
+# Create with soft delete and a 30-day retention window
+tigris buckets create my-bucket --soft-delete --retention-days 30
 
 # Create a fork (copy-on-write clone) of an existing bucket
 tigris buckets create my-fork --fork-of my-bucket

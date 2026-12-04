@@ -577,6 +577,7 @@ const sidebars = {
             "buckets/object-lifecycle-rules",
             "buckets/object-notifications",
             "buckets/soft-delete",
+            "buckets/object-lock",
             "buckets/settings/index",
             "buckets/sharing",
           ],

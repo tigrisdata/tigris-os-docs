@@ -1,0 +1,305 @@
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Object Lock
+
+Object Lock stops an object version from being deleted for a period you choose,
+or until you release it. Use it to protect backups, audit records and other data
+against accidental deletion, a faulty script or a compromised access key.
+
+Tigris implements the S3 Object Lock API, so the AWS CLI and the AWS SDKs work
+without changes. Two kinds of lock are available:
+
+- **Retention** keeps a version until a date. Tigris supports the `GOVERNANCE`
+  retention mode.
+- **Legal hold** keeps a version until you turn the hold off. It has no end date
+  and does not depend on a retention.
+
+A version is protected while it has a legal hold, or while its retention date is
+in the future. The two are independent: a version can have one, both or neither.
+
+:::note
+
+The `COMPLIANCE` retention mode is not available yet. A request that names it
+returns `501 NotImplemented`. Tigris never stores such a request as a governance
+lock.
+
+:::
+
+## How Object Lock works
+
+Object Lock protects **versions**, not keys. It therefore needs a bucket that
+keeps versions, which in Tigris is a bucket with
+[snapshots enabled](/docs/buckets/snapshots-and-forks/#enabling-snapshots-and-forks).
+
+On a bucket with Object Lock:
+
+- A delete that names a locked version with `versionId` fails with
+  `AccessDenied`. In a `DeleteObjects` request only the locked keys fail.
+- A delete without `versionId` succeeds. It adds a delete marker and removes
+  nothing. The locked version stays and you can read it by its version ID.
+- An overwrite succeeds. It adds a new version, and the earlier version keeps
+  its lock.
+- Tagging and ACL changes on a locked version succeed, as they do in S3.
+- Lifecycle rules do not remove a locked version. They act on it after its lock
+  ends.
+- The bucket cannot be deleted while it holds any version, locked or not. This
+  includes a force delete.
+
+Once Object Lock is enabled on a bucket, it cannot be disabled.
+
+## Enabling Object Lock on a bucket
+
+### On a new bucket
+
+Create the bucket with Object Lock enabled. Tigris creates it with snapshots
+enabled, because Object Lock needs them.
+
+<Tabs groupId="object-lock-client">
+<TabItem value="cli" label="AWS CLI" default>
+
+```bash
+aws s3api create-bucket \
+  --bucket my-locked-bucket \
+  --object-lock-enabled-for-bucket \
+  --endpoint-url https://t3.storage.dev
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+import boto3
+
+s3 = boto3.client("s3", endpoint_url="https://t3.storage.dev")
+
+s3.create_bucket(
+    Bucket="my-locked-bucket",
+    ObjectLockEnabledForBucket=True,
+)
+```
+
+</TabItem>
+</Tabs>
+
+### On an existing bucket
+
+The bucket must have snapshots enabled first. Then send
+`PutObjectLockConfiguration`:
+
+```bash
+aws s3api put-object-lock-configuration \
+  --bucket my-locked-bucket \
+  --object-lock-configuration '{"ObjectLockEnabled": "Enabled"}' \
+  --endpoint-url https://t3.storage.dev
+```
+
+A bucket without snapshots answers `409 InvalidBucketState`.
+
+Object Lock cannot be enabled on a fork, on a bucket that has merge sources, or
+on a [shadow bucket](/docs/migration/). You can still fork a bucket that has
+Object Lock.
+
+## Default retention
+
+A default retention gives every new version a retention without the writer
+asking for one. Set a mode and a period in days or in years, not both. The
+period can be at most 36,500 days or 100 years.
+
+```bash
+aws s3api put-object-lock-configuration \
+  --bucket my-locked-bucket \
+  --object-lock-configuration '{
+    "ObjectLockEnabled": "Enabled",
+    "Rule": {"DefaultRetention": {"Mode": "GOVERNANCE", "Days": 30}}
+  }' \
+  --endpoint-url https://t3.storage.dev
+```
+
+Read the configuration back with `GetObjectLockConfiguration`:
+
+```bash
+aws s3api get-object-lock-configuration \
+  --bucket my-locked-bucket \
+  --endpoint-url https://t3.storage.dev
+```
+
+Things to know about the default:
+
+- It applies when a version is written. The period counts from the write time of
+  the version, or from the completion of a multipart upload.
+- It never reaches versions that were written before you set it.
+- A write that names its own retention uses that retention and not the default.
+- **A new or changed default takes a few seconds to take effect.** A version
+  written in that window gets the previous default, or no retention if there was
+  none. After you set a default, wait a few seconds before you rely on it, or
+  confirm it with `GetObjectRetention` on a newly written version.
+
+## Locking an object when you write it
+
+`PutObject`, `CopyObject`, `CreateMultipartUpload` and POST form uploads accept
+the S3 lock headers: `x-amz-object-lock-mode`,
+`x-amz-object-lock-retain-until-date` and `x-amz-object-lock-legal-hold`.
+
+<Tabs groupId="object-lock-client">
+<TabItem value="cli" label="AWS CLI" default>
+
+```bash
+aws s3api put-object \
+  --bucket my-locked-bucket \
+  --key reports/2026-q4.pdf \
+  --body 2026-q4.pdf \
+  --object-lock-mode GOVERNANCE \
+  --object-lock-retain-until-date 2027-12-31T00:00:00Z \
+  --endpoint-url https://t3.storage.dev
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+from datetime import datetime, timezone
+
+with open("2026-q4.pdf", "rb") as body:
+    s3.put_object(
+        Bucket="my-locked-bucket",
+        Key="reports/2026-q4.pdf",
+        Body=body,
+        ObjectLockMode="GOVERNANCE",
+        ObjectLockRetainUntilDate=datetime(2027, 12, 31, tzinfo=timezone.utc),
+    )
+```
+
+</TabItem>
+</Tabs>
+
+A mode needs a date and a date needs a mode. The date must be in the future.
+`CopyObject` does not copy the lock of the source: the copy takes the lock
+headers of the copy request, or the bucket default.
+
+The lock headers must be covered by the request signature. A presigned URL or a
+signed POST form cannot carry a lock that its signer did not include.
+
+## Retention on an existing version
+
+Set, extend or read the retention of a version with `PutObjectRetention` and
+`GetObjectRetention`. Without `--version-id` they act on the current version.
+
+```bash
+aws s3api put-object-retention \
+  --bucket my-locked-bucket \
+  --key reports/2026-q4.pdf \
+  --version-id "$VERSION_ID" \
+  --retention '{"Mode": "GOVERNANCE", "RetainUntilDate": "2028-12-31T00:00:00Z"}' \
+  --endpoint-url https://t3.storage.dev
+
+aws s3api get-object-retention \
+  --bucket my-locked-bucket \
+  --key reports/2026-q4.pdf \
+  --version-id "$VERSION_ID" \
+  --endpoint-url https://t3.storage.dev
+```
+
+Anyone who can call `PutObjectRetention` can set a retention on a version that
+has none, and can extend a retention. To shorten or remove a governance
+retention that is still running, see
+[Bypassing governance retention](#bypassing-governance-retention).
+
+## Legal hold
+
+Turn a legal hold on or off with `PutObjectLegalHold`, and read it with
+`GetObjectLegalHold`.
+
+```bash
+aws s3api put-object-legal-hold \
+  --bucket my-locked-bucket \
+  --key reports/2026-q4.pdf \
+  --version-id "$VERSION_ID" \
+  --legal-hold Status=ON \
+  --endpoint-url https://t3.storage.dev
+
+aws s3api get-object-legal-hold \
+  --bucket my-locked-bucket \
+  --key reports/2026-q4.pdf \
+  --version-id "$VERSION_ID" \
+  --endpoint-url https://t3.storage.dev
+```
+
+A legal hold has no bypass. To delete the version, first set the hold to `OFF`.
+
+## Bypassing governance retention
+
+A caller with the `s3:BypassGovernanceRetention` permission can delete a version
+under governance retention, or shorten or remove that retention. The request
+must also say so explicitly, with the `x-amz-bypass-governance-retention: true`
+header.
+
+```bash
+aws s3api delete-object \
+  --bucket my-locked-bucket \
+  --key reports/2026-q4.pdf \
+  --version-id "$VERSION_ID" \
+  --bypass-governance-retention \
+  --endpoint-url https://t3.storage.dev
+```
+
+Organization admins and the bucket owner hold this permission. No bucket role
+includes it: an Editor can set and extend a retention but cannot cut one short.
+Any other access key needs an [IAM policy](/docs/iam/policies/) that allows
+`s3:BypassGovernanceRetention`.
+
+A request that sends the header without the permission is refused. It is not
+treated as an ordinary delete. The bypass does not apply to a legal hold.
+
+## Permissions
+
+| Operation                                           | IAM action                            |
+| --------------------------------------------------- | ------------------------------------- |
+| `GetObjectLockConfiguration`                        | `s3:GetBucketObjectLockConfiguration` |
+| `PutObjectLockConfiguration`                        | `s3:PutBucketObjectLockConfiguration` |
+| `GetObjectRetention`, retention headers on a read   | `s3:GetObjectRetention`               |
+| `PutObjectRetention`, a retention named on a write  | `s3:PutObjectRetention`               |
+| `GetObjectLegalHold`, legal hold header on a read   | `s3:GetObjectLegalHold`               |
+| `PutObjectLegalHold`, a legal hold named on a write | `s3:PutObjectLegalHold`               |
+| Delete or shorten under governance, with the bypass | `s3:BypassGovernanceRetention`        |
+
+A write that names a retention or a legal hold needs the matching action in
+addition to the action of the write itself.
+
+`GetObject` and `HeadObject` return the lock headers only to a caller that holds
+the matching read action. A caller without it still gets the object, without
+those headers. Anonymous readers of a public bucket never get them.
+
+## Differences from Amazon S3
+
+- `COMPLIANCE` mode returns `501 NotImplemented`.
+- Object Lock needs a bucket with snapshots. Creating a bucket with Object Lock
+  enables snapshots, where S3 enables versioning.
+- `GetObjectLegalHold` returns `OFF` for a version that never had a legal hold.
+  S3 returns `NoSuchObjectLockConfiguration`. For the same reason, `GetObject`
+  and `HeadObject` on a bucket with Object Lock return
+  `x-amz-object-lock-legal-hold: OFF` for a version without a hold, where S3
+  leaves the header out if a hold was never set.
+- `PutObjectRetention`, `PutObjectLegalHold` and `PutObjectLockConfiguration`
+  require a `Content-MD5` or `x-amz-checksum-*` header, as in S3. The AWS CLI
+  and SDKs send one.
+- The IAM condition keys for Object Lock, such as `s3:object-lock-mode`, are not
+  supported yet.
+
+## Things to note
+
+- **Object Lock is a protection of the Tigris API.** It stops every request made
+  through the API, with any access key, from removing a protected version.
+- **Closing your account removes your data, locked or not.** This is also the
+  case when an account is terminated for non-payment. Amazon S3 behaves the same
+  way.
+- **Locked versions are stored data and are billed as such.** On a bucket with a
+  default retention, each overwrite leaves a locked version behind until its
+  retention ends. Expect storage to grow on buckets that are overwritten often.
+- **Tigris makes no regulatory claim for Object Lock.** The feature is
+  compatible with the S3 Object Lock API. It has not been assessed against
+  record-keeping rules such as SEC 17a-4.
+- A delete marker cannot be locked. You can always remove a delete marker by its
+  version ID.
+- When soft delete is also enabled, a delete of a locked version is refused
+  before soft delete applies.

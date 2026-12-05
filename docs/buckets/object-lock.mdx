@@ -198,7 +198,7 @@ stored, list the versions of the key:
 VERSION_ID=$(aws s3api list-object-versions \
   --bucket my-locked-bucket \
   --prefix reports/2026-q4.pdf \
-  --query 'Versions[?IsLatest].VersionId' \
+  --query 'Versions[?IsLatest && Key==`reports/2026-q4.pdf`].VersionId' \
   --output text \
   --endpoint-url https://t3.storage.dev)
 ```

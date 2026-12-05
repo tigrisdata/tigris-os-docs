@@ -130,10 +130,15 @@ Things to know about the default:
   the version, or from the completion of a multipart upload.
 - It never reaches versions that were written before you set it.
 - A write that names its own retention uses that retention and not the default.
-- **A new or changed default takes a few seconds to take effect.** A version
-  written in that window gets the previous default, or no retention if there was
-  none. After you set a default, wait a few seconds before you rely on it, or
-  confirm it with `GetObjectRetention` on a newly written version.
+
+:::warning
+
+A new or changed default takes a few seconds to take effect. A version written
+in that window gets the previous default, or no retention if there was none.
+After you set a default, wait a few seconds before you rely on it, or confirm it
+with `GetObjectRetention` on a newly written version.
+
+:::
 
 ## Locking an object when you write it
 
@@ -184,6 +189,19 @@ signed POST form cannot carry a lock that its signer did not include.
 
 Set, extend or read the retention of a version with `PutObjectRetention` and
 `GetObjectRetention`. Without `--version-id` they act on the current version.
+
+The examples below name a version with `$VERSION_ID`. A write returns the ID of
+the version it adds as `VersionId`. To find the ID of a version that is already
+stored, list the versions of the key:
+
+```bash
+VERSION_ID=$(aws s3api list-object-versions \
+  --bucket my-locked-bucket \
+  --prefix reports/2026-q4.pdf \
+  --query 'Versions[?IsLatest].VersionId' \
+  --output text \
+  --endpoint-url https://t3.storage.dev)
+```
 
 ```bash
 aws s3api put-object-retention \
@@ -288,11 +306,15 @@ those headers. Anonymous readers of a public bucket never get them.
 
 ## Things to note
 
+:::warning
+
+Closing your account removes your data, locked or not. This is also the case
+when an account is terminated for non-payment. Amazon S3 behaves the same way.
+
+:::
+
 - **Object Lock is a protection of the Tigris API.** It stops every request made
   through the API, with any access key, from removing a protected version.
-- **Closing your account removes your data, locked or not.** This is also the
-  case when an account is terminated for non-payment. Amazon S3 behaves the same
-  way.
 - **Locked versions are stored data and are billed as such.** On a bucket with a
   default retention, each overwrite leaves a locked version behind until its
   retention ends. Expect storage to grow on buckets that are overwritten often.

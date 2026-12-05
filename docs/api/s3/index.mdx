@@ -235,6 +235,16 @@ GCS does not accept it in `x-amz-copy-source-if-match`.
    bucket and fails. See [object versioning
    APIs](/docs/buckets/snapshots-and-forks/#using-object-versioning-apis).
 
+## Object Lock
+
+Tigris supports the S3 Object Lock operations on buckets with snapshots enabled:
+`GetObjectLockConfiguration`, `PutObjectLockConfiguration`,
+`GetObjectRetention`, `PutObjectRetention`, `GetObjectLegalHold` and
+`PutObjectLegalHold`, with governance retention, legal hold, default retention
+and the governance bypass. The `COMPLIANCE` retention mode returns
+`501 NotImplemented`. See [Object Lock](/docs/buckets/object-lock/) for the
+behavior and the differences from Amazon S3.
+
 ## Operations that return NotImplemented
 
 These S3 operations return `501 NotImplemented`. The IAM actions that control
@@ -249,7 +259,6 @@ them are accepted in policies, so policies written for AWS S3 remain valid. See
 | Replication           | GetBucketReplication, PutBucketReplication, DeleteBucketReplication                                                                                                                                                                                                                 |
 | Analytics and metrics | GetBucketAnalyticsConfiguration, PutBucketAnalyticsConfiguration, DeleteBucketAnalyticsConfiguration, ListBucketAnalyticsConfigurations, GetBucketMetricsConfiguration, PutBucketMetricsConfiguration, DeleteBucketMetricsConfiguration, ListBucketMetricsConfigurations            |
 | Intelligent tiering   | GetBucketIntelligentTieringConfiguration, PutBucketIntelligentTieringConfiguration, DeleteBucketIntelligentTieringConfiguration, ListBucketIntelligentTieringConfigurations                                                                                                         |
-| Object lock           | GetObjectLockConfiguration, PutObjectLockConfiguration, GetObjectRetention, PutObjectRetention, GetObjectLegalHold, PutObjectLegalHold                                                                                                                                              |
 | Object annotations    | GetObjectAnnotation, PutObjectAnnotation, DeleteObjectAnnotation, ListObjectAnnotations                                                                                                                                                                                             |
 | Metadata tables       | CreateBucketMetadataConfiguration, GetBucketMetadataConfiguration, DeleteBucketMetadataConfiguration, UpdateBucketMetadataInventoryTableConfiguration, UpdateBucketMetadataJournalTableConfiguration, UpdateBucketMetadataAnnotationTableConfiguration, and the MetadataTable forms |
 | Other                 | GetObjectAttributes, GetObjectTorrent, UpdateObjectEncryption, CreateSession, GetBucketAbac, PutBucketAbac                                                                                                                                                                          |

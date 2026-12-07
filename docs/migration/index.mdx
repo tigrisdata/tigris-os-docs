@@ -91,8 +91,9 @@ Internally, Tigris does the following:
   to the shadow bucket, then copies it into the Tigris bucket asynchronously.
   Until the copy finishes, reads of the object come from the shadow bucket.
 - Tigris stores objects in the Tigris bucket in the region closest to the user.
-- When a client deletes an object, Tigris removes it from both the Tigris bucket
-  and the shadow bucket.
+- When a client deletes an object with write-through enabled, Tigris removes it
+  from both the Tigris bucket and the shadow bucket. Without write-through,
+  Tigris removes only its own copy.
 
 {/* prettier-ignore */}
 :::note

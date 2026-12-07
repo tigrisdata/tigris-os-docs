@@ -147,9 +147,9 @@ implements the following migration strategy:
    from your source bucket and asynchronously copied to Tigris.
 3. All other operations, including put and delete, continue to work as usual
 
-If you enable the write-through option, Tigris will write the object to your
-source bucket and Tigris bucket at the same time. This is useful for keeping
-your source bucket in sync with Tigris.
+If you enable the write-through option, Tigris writes the object to your source
+bucket, then copies it to the Tigris bucket asynchronously. This is useful for
+keeping your source bucket in sync with Tigris.
 
 :::note
 

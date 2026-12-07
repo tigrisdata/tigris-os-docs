@@ -36,11 +36,17 @@ Each skip pattern matches the whole key, and `*` matches any characters
 including `/`, e.g. `tmp/*`, `*.tmp` or `manifest.json`. Up to 32 patterns of up
 to 512 bytes are allowed; a pattern made only of `*` and `/` is rejected.
 
-Patterns stop read-miss copies and, with `--write-through`, the copy after a
-write; the write itself still goes to the source bucket. Without
-`--write-through`, writes go straight into Tigris whatever the patterns. Each
-call replaces all migration settings, so a call without `--skip-patterns` clears
-the existing patterns.
+Skip patterns only affect copies from the source bucket into Tigris:
+
+- On a read miss, a matching key is served from the source bucket and not copied
+  into Tigris.
+- With `--write-through`, a write to a matching key still goes to the source
+  bucket and is not copied into Tigris.
+- Without `--write-through`, writes go straight into Tigris, whatever the
+  patterns.
+
+Each call replaces all migration settings, so a call without `--skip-patterns`
+clears the existing patterns.
 
 ## Examples
 

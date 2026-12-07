@@ -19,25 +19,28 @@ t3 b set-migration <name> [flags]
 
 ## Flags
 
-| Name              | Required | Default | Description                                                                                                                                                                                                                                                                                               |
-| ----------------- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--bucket`        | Yes\*    | —       | Name of the source bucket to migrate from                                                                                                                                                                                                                                                                 |
-| `--endpoint`      | Yes\*    | —       | Endpoint URL of the source S3-compatible service                                                                                                                                                                                                                                                          |
-| `--region`        | Yes\*    | —       | Region of the source bucket                                                                                                                                                                                                                                                                               |
-| `--access-key`    | Yes\*    | —       | Access key for the source bucket                                                                                                                                                                                                                                                                          |
-| `--secret-key`    | Yes\*    | —       | Secret key for the source bucket                                                                                                                                                                                                                                                                          |
-| `--write-through` | No       | —       | Enable write-through mode (writes go to both source and Tigris)                                                                                                                                                                                                                                           |
-| `--skip-patterns` | No       | —       | Comma-separated key patterns that are never copied from the source bucket into Tigris, on a read miss or after a write-through write. Each pattern matches the whole key, and `*` matches any characters including `/`, e.g. `tmp/*`, `*.tmp`, `manifest.json`. Up to 32 patterns of up to 512 bytes each |
-| `--disable`       | No       | —       | Disable migration and clear all migration settings                                                                                                                                                                                                                                                        |
+| Name              | Required | Default | Description                                                                  |
+| ----------------- | -------- | ------- | ---------------------------------------------------------------------------- |
+| `--bucket`        | Yes\*    | —       | Name of the source bucket to migrate from                                    |
+| `--endpoint`      | Yes\*    | —       | Endpoint URL of the source S3-compatible service                             |
+| `--region`        | Yes\*    | —       | Region of the source bucket                                                  |
+| `--access-key`    | Yes\*    | —       | Access key for the source bucket                                             |
+| `--secret-key`    | Yes\*    | —       | Secret key for the source bucket                                             |
+| `--write-through` | No       | —       | Enable write-through mode (writes go to both source and Tigris)              |
+| `--skip-patterns` | No       | —       | Comma-separated key patterns never copied from the source bucket into Tigris |
+| `--disable`       | No       | —       | Disable migration and clear all migration settings                           |
 
 \* Required unless `--disable` is used.
 
-Each call replaces all migration settings, so a call without `--skip-patterns`
-clears the existing patterns. A pattern made only of `*` and `/` is rejected.
+Each skip pattern matches the whole key, and `*` matches any characters
+including `/`, e.g. `tmp/*`, `*.tmp` or `manifest.json`. Up to 32 patterns of up
+to 512 bytes are allowed; a pattern made only of `*` and `/` is rejected.
 
-Skip patterns only stop copies from the source bucket. With `--write-through`, a
-write to a matching key still goes to the source bucket. Without it, the write
-goes straight into Tigris, whatever the patterns.
+Patterns stop read-miss copies and, with `--write-through`, the copy after a
+write; the write itself still goes to the source bucket. Without
+`--write-through`, writes go straight into Tigris whatever the patterns. Each
+call replaces all migration settings, so a call without `--skip-patterns` clears
+the existing patterns.
 
 ## Examples
 
@@ -50,16 +53,7 @@ tigris buckets set-migration my-bucket \
   --access-key AKIA... \
   --secret-key wJal...
 
-# Enable write-through mode
-tigris buckets set-migration my-bucket \
-  --bucket source-bucket \
-  --endpoint https://s3.amazonaws.com \
-  --region us-east-1 \
-  --access-key AKIA... \
-  --secret-key wJal... \
-  --write-through
-
-# Write through, but never copy temporary files into Tigris
+# Enable write-through mode, but never copy temporary files into Tigris
 tigris buckets set-migration my-bucket \
   --bucket source-bucket \
   --endpoint https://s3.amazonaws.com \

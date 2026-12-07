@@ -17,12 +17,12 @@ treated as local files. At least one side must be remote.
 
 ## Flags
 
-| Name                | Required | Default | Description                                                                                                                                                                                    |
-| ------------------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--recursive`, `-r` | No       | —       | Copy directories recursively                                                                                                                                                                   |
-| `--access`, `-a`    | No       | —       | Access level for uploaded objects. Only applies to local-to-remote uploads. Options: `public`, `private`                                                                                       |
-| `--cache-control`   | No       | —       | `Cache-Control` header stored with uploaded objects and returned on every read. Only applies to local-to-remote uploads                                                                        |
-| `--no-overwrite`    | No       | —       | Never replace existing objects. A single upload fails if the key exists; `-r` and wildcard copies skip existing keys and report how many they skipped. Only applies to local-to-remote uploads |
+| Name                | Required | Default | Description                                                                                                             |
+| ------------------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `--recursive`, `-r` | No       | —       | Copy directories recursively                                                                                            |
+| `--access`, `-a`    | No       | —       | Access level for uploaded objects. Only applies to local-to-remote uploads. Options: `public`, `private`                |
+| `--cache-control`   | No       | —       | `Cache-Control` header stored with uploaded objects and returned on every read. Only applies to local-to-remote uploads |
+| `--no-overwrite`    | No       | —       | A single upload fails if the key exists; `-r` and wildcard copies skip existing keys. Local-to-remote uploads only      |
 
 ## Examples
 

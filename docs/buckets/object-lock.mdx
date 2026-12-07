@@ -10,21 +10,14 @@ against accidental deletion, a faulty script or a compromised access key.
 Tigris implements the S3 Object Lock API, so the AWS CLI and the AWS SDKs work
 without changes. Two kinds of lock are available:
 
-- **Retention** keeps a version until a date. Tigris supports the `GOVERNANCE`
-  retention mode.
+- **Retention** keeps a version until a date. It has two modes. In `GOVERNANCE`
+  mode a caller with a special permission can end the retention early. In
+  `COMPLIANCE` mode nobody can.
 - **Legal hold** keeps a version until you turn the hold off. It has no end date
   and does not depend on a retention.
 
 A version is protected while it has a legal hold, or while its retention date is
 in the future. The two are independent: a version can have one, both or neither.
-
-:::note
-
-The `COMPLIANCE` retention mode is not available yet. A request that names it
-returns `501 NotImplemented`. Tigris never stores such a request as a governance
-lock.
-
-:::
 
 ## How Object Lock works
 
@@ -103,8 +96,8 @@ Object Lock.
 ## Default retention
 
 A default retention gives every new version a retention without the writer
-asking for one. Set a mode and a period in days or in years, not both. The
-period can be at most 36,500 days or 100 years.
+asking for one. Set a mode, `GOVERNANCE` or `COMPLIANCE`, and a period in days
+or in years, not both. The period can be at most 36,500 days or 100 years.
 
 ```bash
 aws s3api put-object-lock-configuration \
@@ -219,9 +212,11 @@ aws s3api get-object-retention \
 ```
 
 Anyone who can call `PutObjectRetention` can set a retention on a version that
-has none, and can extend a retention. To shorten or remove a governance
-retention that is still running, see
-[Bypassing governance retention](#bypassing-governance-retention).
+has none, and can extend a retention in its own mode. To shorten or remove a
+governance retention that is still running, or to change its mode, see
+[Bypassing governance retention](#bypassing-governance-retention). A compliance
+retention that is still running can only be extended. See
+[Compliance mode](#compliance-mode).
 
 ## Legal hold
 
@@ -267,7 +262,56 @@ Any other access key needs an [IAM policy](/docs/iam/policies/) that allows
 `s3:BypassGovernanceRetention`.
 
 A request that sends the header without the permission is refused. It is not
-treated as an ordinary delete. The bypass does not apply to a legal hold.
+treated as an ordinary delete. The bypass does not apply to a legal hold or to a
+compliance retention.
+
+## Compliance mode
+
+Use `COMPLIANCE` mode when a version must stay until its date whatever happens
+to your access keys or your team. Name the mode in the same places as
+`GOVERNANCE`: the lock headers of a write, `PutObjectRetention`, and the default
+retention of the bucket.
+
+```bash
+aws s3api put-object-retention \
+  --bucket my-locked-bucket \
+  --key reports/2026-q4.pdf \
+  --version-id "$VERSION_ID" \
+  --retention '{"Mode": "COMPLIANCE", "RetainUntilDate": "2028-12-31T00:00:00Z"}' \
+  --endpoint-url https://t3.storage.dev
+```
+
+While a compliance retention is running:
+
+- No request deletes the version. This includes requests from the bucket owner
+  and from organization admins, and requests that send the governance bypass.
+- No request shortens the retention, removes it, or changes its mode.
+- A request can extend the retention to a later date, in `COMPLIANCE` mode.
+- A rename of the object into another bucket is refused. A rename inside the
+  same bucket is allowed, and the locked version stays under its original key.
+
+After the date passes, the version is no longer protected, and you can delete it
+or give it a new retention.
+
+:::danger
+
+A compliance retention cannot be lifted. Tigris support will not lift it for
+you. If you set a date ten years away by mistake, you store and pay for that
+version for ten years, or until you close the account. Test with a short period
+first, and take care with a `COMPLIANCE` default retention on a bucket that is
+overwritten often.
+
+:::
+
+Any caller that can set a retention can set one in `COMPLIANCE` mode. This
+matches Amazon S3 and is what backup tools expect, because they set the mode on
+each object with the key they write with. It also means that an access key with
+the Editor role can place a lock that nobody can remove. Give
+`s3:PutObjectRetention` only to keys that need it.
+
+One case is stricter: a user from another organization with whom a bucket is
+[shared](/docs/buckets/sharing/) can set a `GOVERNANCE` default retention on it,
+but not a `COMPLIANCE` one.
 
 ## Permissions
 
@@ -290,7 +334,8 @@ those headers. Anonymous readers of a public bucket never get them.
 
 ## Differences from Amazon S3
 
-- `COMPLIANCE` mode returns `501 NotImplemented`.
+- A rename of an object under a running compliance retention into another bucket
+  is refused. S3 has no rename across buckets.
 - Object Lock needs a bucket with snapshots. Creating a bucket with Object Lock
   enables snapshots, where S3 enables versioning.
 - `GetObjectLegalHold` returns `OFF` for a version that never had a legal hold.
@@ -314,7 +359,9 @@ when an account is terminated for non-payment. Amazon S3 behaves the same way.
 :::
 
 - **Object Lock is a protection of the Tigris API.** It stops every request made
-  through the API, with any access key, from removing a protected version.
+  through the API, with any access key, from removing a protected version. For
+  compliance mode this is the whole guarantee: no API caller, the account owner
+  included, can shorten the retention or remove the version.
 - **Locked versions are stored data and are billed as such.** On a bucket with a
   default retention, each overwrite leaves a locked version behind until its
   retention ends. Expect storage to grow on buckets that are overwritten often.

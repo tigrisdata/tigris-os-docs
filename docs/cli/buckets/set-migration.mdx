@@ -46,8 +46,12 @@ Skip patterns only affect copies from the source bucket into Tigris:
 - Without `--write-through`, writes go straight into Tigris, whatever the
   patterns.
 
+:::note
+
 Each call replaces all migration settings, so a call without `--skip-patterns`
 clears the existing patterns.
+
+:::
 
 ## Examples
 

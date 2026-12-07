@@ -38,8 +38,9 @@ to 512 bytes are allowed; a pattern made only of `*` and `/` is rejected.
 
 Skip patterns only affect copies from the source bucket into Tigris:
 
-- On a read miss, a matching key is served from the source bucket and not copied
-  into Tigris.
+- When a client reads a matching key that Tigris doesn't have yet, Tigris serves
+  it from the source bucket without copying it in, so every read of that key
+  goes to the source bucket.
 - With `--write-through`, a write to a matching key still goes to the source
   bucket and is not copied into Tigris.
 - Without `--write-through`, writes go straight into Tigris, whatever the

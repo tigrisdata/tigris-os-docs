@@ -25,31 +25,30 @@ tools, and libraries with Tigris.
 
 The compatibility data on this page comes from the
 [S3 API compatibility test suite](https://github.com/tigrisdata-community/s3-api-compat-tests)
-(AWS Go SDK v2), run against every provider on 2026-11-27. Each run creates a
-temporary bucket and a second bucket with versioning enabled, runs every test,
-and deletes both. A test checks the effect of its operation: a write is read
-back, a condition that must fail is sent and must fail with the S3 status or
-error code, and a delete is followed by a read that must be 404. A provider that
-accepts a request and ignores it does not pass. Skipped tests are tests that did
-not apply, for example the versioning tests on a provider that cannot create a
-bucket with versioning enabled. The suite includes 17 tests of
-[temporary credentials](/docs/iam/temporary-credentials/) from the AWS STS
-`GetFederationToken` API. These tests are skipped on Cloudflare R2 and Google
-Cloud Storage, which have no AWS STS endpoint.
+(AWS Go SDK v2), run against every provider on 2026-12-08. Each run creates a
+temporary bucket, a second bucket with versioning enabled and a third bucket
+with Object Lock enabled, runs every test, and deletes the buckets. A test
+checks the effect of its operation: a write is read back, a condition that must
+fail is sent and must fail with the S3 status or error code, and a delete is
+followed by a read that must be 404. A provider that accepts a request and
+ignores it does not pass. Skipped tests are tests that did not apply, for
+example the versioning tests on a provider that cannot create a bucket with
+versioning enabled. The suite includes 19 tests of [Object Lock](#object-lock)
+and 17 tests of [temporary credentials](/docs/iam/temporary-credentials/) from
+the AWS STS `GetFederationToken` API. These tests are skipped on Cloudflare R2
+and Google Cloud Storage, which have no AWS STS endpoint.
 
 | Provider                 | Passed | Failed | Skipped | Total | Score |
 | ------------------------ | ------ | ------ | ------- | ----- | ----- |
-| **Tigris**               | 100    | 11     | 0       | 111   | 90%   |
-| **Cloudflare R2**        | 53     | 31     | 27      | 111   | 48%   |
-| **Google Cloud Storage** | 48     | 46     | 17      | 111   | 43%   |
+| **Tigris**               | 120    | 10     | 0       | 130   | 92%   |
+| **Cloudflare R2**        | 53     | 32     | 45      | 130   | 41%   |
+| **Google Cloud Storage** | 49     | 64     | 17      | 130   | 38%   |
 
-Of the 11 Tigris failures, eight are the bucket policy, encryption, and
+Of the 10 Tigris failures, eight are the bucket policy, encryption, and
 notification configuration operations, which return `NotImplemented` (see
 [Operations that return NotImplemented](#operations-that-return-notimplemented)).
-The other three are `PutBucketVersioning` on a bucket created without versioning
-(see [note 9](#notes)), the SSE-S3 test (see [note 1](#notes)), and a
-`PutObject` with a wrong `x-amz-checksum-sha256`, which Tigris accepts where S3
-rejects it. That last check is under review.
+The other two are `PutBucketVersioning` on a bucket created without versioning
+(see [note 9](#notes)) and the SSE-S3 test (see [note 1](#notes)).
 
 ✅ = supported |
 
@@ -91,7 +90,7 @@ it does not change the bucket or the object. See
 | PutObject (If-Match)                       | ✅             | ✅  | ❌             |
 | PutObject (custom metadata)                | ✅             | ✅  | ✅             |
 | PutObject (SHA256 checksum)                | ✅             | ✅  | ❌             |
-| PutObject (wrong SHA256 checksum rejected) | ❌             | ✅  | ❌             |
+| PutObject (wrong SHA256 checksum rejected) | ✅             | ✅  | ❌             |
 | PutObject (SSE-S3)                         | ❌ [1](#notes) | ❌  | ❌             |
 | PutObject (storage class)                  | ✅             | ✅  | ❌             |
 | PutObjectTagging                           | ✅             | ❌  | ❌             |
@@ -244,6 +243,33 @@ Tigris supports the S3 Object Lock operations on buckets with snapshots enabled:
 default retention and the governance bypass. See
 [Object Lock](/docs/buckets/object-lock/) for the behavior and the differences
 from Amazon S3.
+
+These run on a third bucket created with Object Lock enabled. A provider that
+cannot create one skips them. On GCS the bucket is created, but writes to it
+return no version ID, so the tests that lock a version cannot run and are
+counted as failed.
+
+| Operation                                                 | Tigris | R2                                                                                           | GCS |
+| --------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------- | --- |
+| GetObjectLockConfiguration                                | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| GetObjectLockConfiguration (bucket without Object Lock)   | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| PutObjectRetention and GetObjectRetention                 | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| PutObjectRetention (past date rejected)                   | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| PutObjectRetention (bucket without Object Lock rejected)  | ✅     | ❌                                                                                           | ✅  |
+| PutObjectRetention (shortening needs the bypass)          | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| PutObject (lock headers)                                  | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| DeleteObject (locked version refused)                     | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| DeleteObject (governance bypass)                          | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| DeleteObjects (locked version refused)                    | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| PutObjectLegalHold and GetObjectLegalHold                 | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| DeleteObject (legal hold refused)                         | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| PutObjectLockConfiguration (default retention)            | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| PutObjectRetention (compliance)                           | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| PutObjectRetention (compliance cannot be weakened)        | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| PutObject (compliance lock headers)                       | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| DeleteObject (compliance-locked version refused)          | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| DeleteObjects (compliance-locked version refused)         | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
+| PutObjectLockConfiguration (compliance default retention) | ✅     | <abbr title="Not run: the provider cannot create a bucket with Object Lock enabled">⊘</abbr> | ❌  |
 
 ## Operations that return NotImplemented
 

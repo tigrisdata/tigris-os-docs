@@ -47,6 +47,11 @@ function printNode(node: ts.Node, src: ts.SourceFile): string {
   return printer.printNode(ts.EmitHint.Unspecified, node, src);
 }
 
+// Prose and tables repeat these; nested member docs appear only here.
+function stripRepeatedJsDoc(text: string): string {
+  return text.replace(/^( {4})?\/\*\*[\s\S]*?\*\/\n/gm, "");
+}
+
 function getJsDoc(node: ts.Node): string[] {
   const docs: string[] = [];
   // @ts-expect-error internal API
@@ -158,7 +163,9 @@ function extractMembers(
     for (const m of membersNode) {
       if (ts.isPropertySignature(m) && m.name) {
         const memberName = m.name.getText(src);
-        const memberType = m.type ? printNode(m.type, src) : "unknown";
+        const memberType = m.type
+          ? printNode(m.type, src).replace(/\/\*\*[\s\S]*?\*\/\s*/g, "")
+          : "unknown";
         members.push({
           name: memberName,
           type: memberType,
@@ -206,7 +213,10 @@ function extractTypes(src: ts.SourceFile): Map<string, TypeInfo> {
       const name = stmt.name.text;
       types.set(name, {
         name,
-        text: printNode(stmt, src).replace(/^declare\s+/, ""),
+        text: stripRepeatedJsDoc(printNode(stmt, src)).replace(
+          /^declare\s+/,
+          "",
+        ),
         jsdoc: getJsDoc(stmt),
         deprecated: hasDeprecatedTag(stmt),
         members: extractMembers(stmt, src),
@@ -216,7 +226,10 @@ function extractTypes(src: ts.SourceFile): Map<string, TypeInfo> {
       const name = stmt.name.text;
       types.set(name, {
         name,
-        text: printNode(stmt, src).replace(/^declare\s+/, ""),
+        text: stripRepeatedJsDoc(printNode(stmt, src)).replace(
+          /^declare\s+/,
+          "",
+        ),
         jsdoc: getJsDoc(stmt),
         deprecated: hasDeprecatedTag(stmt),
         members: extractMembers(stmt, src),

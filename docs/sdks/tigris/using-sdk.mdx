@@ -178,7 +178,7 @@ put(path: string, body: string | ReadableStream | Blob | Buffer, options?: PutOp
 | ------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | access             | No           | The access level for the object. Possible values are `public` and `private`.                                                                            |
 | addRandomSuffix    | No           | Whether to add a random suffix to the object name. Default is `false`.                                                                                  |
-| allowOverwrite     | No           | Whether to allow overwriting the object. Default is `true`. If `false` and the object exists, the upload fails.                                         |
+| allowOverwrite     | No           | Whether to allow overwriting the object. Default is `true`.                                                                                             |
 | contentType        | No           | Set the content type of the object. If not provided, the content type will be inferred from the extension of the path.                                  |
 | contentDisposition | No           | Set the content disposition of the object. Possible values are `inline` and `attachment`. Default is `inline`. Use `attachment` for downloadable files. |
 | multipart          | No           | Pass `multipart: true` when uploading large objects. It will split the object into multiple parts and upload them in parallel.                          |
@@ -223,8 +223,8 @@ const result = await put("large.mp4", fileStream, {
 
 #### Prevent overwriting
 
-If an object already exists at the path, including one another client uploaded
-moments earlier, `put` returns a `File already exists` error.
+`put` fails with `File already exists`, even if another client created the
+object moments earlier.
 
 ```ts
 const result = await put("config.json", configuration, {

@@ -47,6 +47,11 @@ function printNode(node: ts.Node, src: ts.SourceFile): string {
   return printer.printNode(ts.EmitHint.Unspecified, node, src);
 }
 
+// The prose and property table repeat type and top-level member docs; nested ones appear only in the code.
+function stripRepeatedJsDoc(text: string): string {
+  return text.replace(/^( {4})?\/\*\*[\s\S]*?\*\/\n/gm, "");
+}
+
 function getJsDoc(node: ts.Node): string[] {
   const docs: string[] = [];
   // @ts-expect-error internal API
@@ -206,7 +211,10 @@ function extractTypes(src: ts.SourceFile): Map<string, TypeInfo> {
       const name = stmt.name.text;
       types.set(name, {
         name,
-        text: printNode(stmt, src).replace(/^declare\s+/, ""),
+        text: stripRepeatedJsDoc(printNode(stmt, src)).replace(
+          /^declare\s+/,
+          "",
+        ),
         jsdoc: getJsDoc(stmt),
         deprecated: hasDeprecatedTag(stmt),
         members: extractMembers(stmt, src),
@@ -216,7 +224,10 @@ function extractTypes(src: ts.SourceFile): Map<string, TypeInfo> {
       const name = stmt.name.text;
       types.set(name, {
         name,
-        text: printNode(stmt, src).replace(/^declare\s+/, ""),
+        text: stripRepeatedJsDoc(printNode(stmt, src)).replace(
+          /^declare\s+/,
+          "",
+        ),
         jsdoc: getJsDoc(stmt),
         deprecated: hasDeprecatedTag(stmt),
         members: extractMembers(stmt, src),

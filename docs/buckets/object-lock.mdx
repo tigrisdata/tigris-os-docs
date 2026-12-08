@@ -272,6 +272,11 @@ to your access keys or your team. Name the mode in the same places as
 `GOVERNANCE`: the lock headers of a write, `PutObjectRetention`, and the default
 retention of the bucket.
 
+The example below sets the retention on a version that has no retention. If the
+version has a governance retention that is still running, the change of mode
+also needs `--bypass-governance-retention` and the
+`s3:BypassGovernanceRetention` permission.
+
 ```bash
 aws s3api put-object-retention \
   --bucket my-locked-bucket \
@@ -290,8 +295,8 @@ While a compliance retention is running:
 - A rename of the object into another bucket is refused. A rename inside the
   same bucket is allowed, and the locked version stays under its original key.
 
-After the date passes, the version is no longer protected, and you can delete it
-or give it a new retention.
+After the date passes, the compliance retention no longer protects the version.
+You can delete it if it has no legal hold, or give it a new retention.
 
 :::danger
 

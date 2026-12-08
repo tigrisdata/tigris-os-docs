@@ -658,9 +658,8 @@ new deleted version.
 
 :::
 
-The deleted version stays in the deleted listing until its retention window
-ends, also after a restore. A second restore of the same version writes the same
-content again.
+A restore removes the version from the deleted listing. The key's other deleted
+versions stay.
 
 These are the errors of a restore:
 
@@ -669,7 +668,8 @@ These are the errors of a restore:
 - 400 `InvalidArgument` / `Invalid restore version: must be unix nano timestamp`
   — the header value is not a number.
 - 404 `NoSuchKey` — the key has no deleted version, the retention window ended,
-  or the version ID is not a version of this key.
+  the version was already restored, or the version ID is not a version of this
+  key.
 
 ### Restoring many objects
 

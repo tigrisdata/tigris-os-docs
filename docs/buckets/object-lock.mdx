@@ -39,6 +39,13 @@ On a bucket with Object Lock:
 - The bucket cannot be deleted while it holds any version, locked or not. This
   includes a force delete.
 
+:::note
+
+After you remove the last version, a bucket delete can still be refused for a
+few minutes. Try again after a short wait.
+
+:::
+
 Once Object Lock is enabled on a bucket, it cannot be disabled.
 
 ## Enabling Object Lock on a bucket

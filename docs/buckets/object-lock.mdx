@@ -46,7 +46,8 @@ Once Object Lock is enabled on a bucket, it cannot be disabled.
 ### On a new bucket
 
 Create the bucket with Object Lock enabled. Tigris creates it with snapshots
-enabled, because Object Lock needs them.
+enabled, because Object Lock needs them. To do this in the Tigris Console, see
+[Using the Tigris Console](#using-the-tigris-console).
 
 <Tabs groupId="object-lock-client">
 <TabItem value="cli" label="AWS CLI" default>
@@ -88,6 +89,9 @@ aws s3api put-object-lock-configuration \
 ```
 
 A bucket without snapshots answers `409 InvalidBucketState`.
+
+The Tigris Console enables Object Lock only when it creates a bucket. For an
+existing bucket, use the API.
 
 Object Lock cannot be enabled on a fork, on a bucket that has merge sources, or
 on a [shadow bucket](/docs/migration/). You can still fork a bucket that has
@@ -132,6 +136,54 @@ After you set a default, wait a few seconds before you rely on it, or confirm it
 with `GetObjectRetention` on a newly written version.
 
 :::
+
+## Using the Tigris Console
+
+The [Tigris Console](https://console.storage.dev) can create a bucket with
+Object Lock and set its default retention.
+
+### Create a bucket with Object Lock
+
+1. On the **Buckets** page, click **New bucket**.
+2. Select **Start fresh**.
+3. Enter a bucket name.
+4. Turn on **Enable Object Lock**. The console also turns on **Enable
+   snapshot**, and you cannot turn it off while Object Lock is on.
+5. Click **Create bucket**.
+
+![Create bucket dialog with Enable Object Lock turned on and Enable snapshot turned on and locked](/img/object-lock-create-bucket.png)
+
+### Set the default retention
+
+1. Open the bucket, click **More**, then click **Bucket settings**.
+2. Select the **Data management** tab. The **Object Lock** section shows that
+   Object Lock is enabled.
+3. Under **Default retention**, select a **Mode**:
+   - **None**: new versions get no retention.
+   - **Governance**: users with the bypass permission can shorten or remove the
+     retention. See
+     [Bypassing governance retention](#bypassing-governance-retention).
+   - **Compliance**: nobody can shorten or remove the retention. See
+     [Compliance mode](#compliance-mode).
+4. Enter a **Retention period** and select a **Unit**, **Days** or **Years**.
+   The maximum is 36,500 days or 100 years.
+5. Click **Update**.
+
+![Object Lock section in Bucket Settings with the Governance mode and a retention period of 30 days](/img/object-lock-default-retention.png)
+
+If you select **Compliance**, the console asks you to confirm. Type the bucket
+name and click **Set compliance retention**.
+
+![Set a compliance default retention dialog, which asks you to type the bucket name to confirm](/img/object-lock-compliance-confirm.png)
+
+To remove the default retention, select **None** and click **Update**. Versions
+that already have a retention keep it.
+
+On a bucket with Object Lock, the console does not let you turn off snapshots or
+turn on data migration.
+
+When you open an object in the file browser, its details show the **Object
+Lock** retention and the **Legal hold** status of the version.
 
 ## Locking an object when you write it
 

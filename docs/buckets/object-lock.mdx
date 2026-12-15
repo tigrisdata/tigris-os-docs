@@ -192,6 +192,15 @@ turn on data migration.
 When you open an object in the file browser, its details show the **Object
 Lock** retention and the **Legal hold** status of the version.
 
+:::note
+
+Deleting a file in the console only adds a delete marker, so a bucket that looks
+empty can still hold versions and refuse to be deleted; after the locks end,
+remove every version and delete marker with the AWS CLI or an SDK, then delete
+the bucket.
+
+:::
+
 ## Locking an object when you write it
 
 `PutObject`, `CopyObject`, `CreateMultipartUpload` and POST form uploads accept

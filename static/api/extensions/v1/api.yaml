@@ -1562,6 +1562,10 @@ components:
           example: "`Content-Length` > 1000000"
         auth:
           $ref: "#/components/schemas/ObjectNotificationAuth"
+        retention_seconds:
+          type: integer
+          format: int64
+          description: "Retention period for undelivered notifications"
     ObjectNotificationAuth:
       type: object
       additionalProperties: false
@@ -2478,6 +2482,7 @@ components:
           $ref: "#/components/schemas/TemporaryCredentialsPermission"
         policy:
           type: object
+          x-go-type: json.RawMessage
           description: |
             What the credentials carry, instead of `permission`: an IAM policy
             document as

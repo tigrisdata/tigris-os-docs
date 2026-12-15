@@ -913,11 +913,14 @@ paths:
         - iam
       summary: Create temporary credentials for one bucket
       description: |
-        Returns S3 credentials for one bucket of the org, with read-only or
-        read-write object access, that expire on their own. A credential
-        cannot be revoked on its own. It ends early, within 15 minutes, when
-        the org is deactivated. Configure the S3 client with all three
-        returned values: access key id, secret access key and session token.
+        Returns S3 credentials for one bucket of the org that expire on their
+        own. They carry either read-only or read-write object access to the
+        whole bucket (`permission`), or what a policy document allows on the
+        bucket's keys and prefixes (`policy`). Send exactly one of the two. A
+        credential cannot be revoked on its own. It ends early, within 15
+        minutes, when the org is deactivated. Configure the S3 client with all
+        three returned values: access key id, secret access key and session
+        token.
       operationId: Tigris_CreateTemporaryCredentials
       parameters:
         - $ref: "#/components/parameters/provider_id"
@@ -2457,9 +2460,14 @@ components:
     CreateTemporaryCredentialsRequest:
       type: object
       additionalProperties: false
+      description: Send exactly one of `permission` or `policy`.
+      example:
+        bucket: my-bucket
+        permission: object-read-only
+        name: worker-1
+        duration_seconds: 3600
       required:
         - bucket
-        - permission
         - name
       properties:
         bucket:
@@ -2468,6 +2476,17 @@ components:
             Bucket the credentials work on. It must belong to the org.
         permission:
           $ref: "#/components/schemas/TemporaryCredentialsPermission"
+        policy:
+          type: object
+          description: |
+            What the credentials carry, instead of `permission`: an IAM policy
+            document as
+            [`GetFederationToken`](https://www.tigrisdata.com/docs/iam/temporary-credentials/#policy)
+            takes it. Its Allow statements name only `bucket`, as
+            `arn:aws:s3:::bucket` and `arn:aws:s3:::bucket/prefix*`. Listing can
+            be narrowed with a `StringLike` or `StringEquals` condition on
+            `s3:prefix`. Deny, other conditions, unknown members, `?` and policy
+            variables are refused. At most 2048 bytes as sent.
         name:
           type: string
           description:

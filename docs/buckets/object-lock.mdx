@@ -37,7 +37,8 @@ On a bucket with Object Lock:
 - Lifecycle rules do not remove a locked version. They act on it after its lock
   ends.
 - The bucket cannot be deleted while it holds any version, locked or not. This
-  includes a force delete.
+  includes a force delete. After you remove the last version, a bucket delete
+  can still be refused for a few minutes. Try again after a short wait.
 
 Once Object Lock is enabled on a bucket, it cannot be disabled.
 

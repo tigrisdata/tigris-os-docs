@@ -71,7 +71,7 @@ tigris objects restore-deleted my-bucket report.pdf --version-id "$VERSION"
   and gets a new last-modified time — the time of the restore.
 - Restoring over a key that currently holds a live object replaces it. The
   replaced object becomes a new deleted version.
-- The deleted version stays in the deleted listing until its retention window
-  ends, so the same version can be restored more than once.
+- A restore removes the version from the deleted listing. The key's other
+  deleted versions stay.
 - `--version-id` is required. Without it the command exits 1 and points you at
   `objects list-versions --deleted`.

@@ -119,6 +119,10 @@ If a Snapshot bucket is converted to Regular, all object versions are still kept
 in the bucket. It still accepts only Noncurrent Version Expiration rules, which
 have no effect until you convert it back to Snapshot.
 
+After the conversion, deleting an object that you have not overwritten since
+adds a delete marker and keeps the earlier versions for your snapshots. With
+soft delete on, this delete does not move the object to the trash.
+
 :::
 
 For more information, see

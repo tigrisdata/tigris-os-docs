@@ -259,6 +259,14 @@ After you apply a new configuration, expect the first action within a few
 minutes, or up to fifteen to twenty minutes if the scheduler just finished a
 sweep. There is no backfill flag — rules apply on the next scan, oldest-first.
 
+## Snapshot buckets
+
+A [Snapshot bucket](/docs/snapshots/) accepts only
+[Noncurrent Version Expiration](/docs/buckets/objects-expiration/#noncurrent-version-expiration)
+rules. A rule with a transition, or an expiration by days or by date, returns
+`400 InvalidArgument` on a Snapshot bucket and on a bucket converted from
+Snapshot to Regular.
+
 ## Things to note
 
 - A bucket can have at most 10 lifecycle rules. The 10-rule limit is shared

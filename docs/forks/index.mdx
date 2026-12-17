@@ -173,6 +173,13 @@ Yes. Forks require a snapshot-enabled bucket. Enable snapshots when you create
 the bucket, or switch an existing bucket to Snapshot under **Bucket Settings**
 in the Tigris Dashboard.
 
+### Can I fork from any moment in the past?
+
+Yes, unless the source bucket has a
+[Noncurrent Version Expiration](/docs/buckets/objects-expiration/#moments-in-the-past)
+rule. Then a moment older than the rule's `NoncurrentDays` needs a snapshot
+taken at exactly that moment.
+
 ### Do forks affect performance?
 
 No. Forks are metadata-only operations and don't slow down reads or writes.

@@ -42,6 +42,10 @@ version and reference it from other tools.
 You only pay for new object versions stored. Snapshots themselves incur no extra
 charges.
 
+Old versions are kept, and billed, until you delete them by version ID or a
+[Noncurrent Version Expiration](/docs/buckets/objects-expiration/#noncurrent-version-expiration)
+rule deletes them.
+
 ## Use cases
 
 Snapshots provide version control for large, frequently changing datasets that
@@ -189,7 +193,10 @@ recover individual objects or restore full bucket state.
 
 ### Can I use object expiration (TTL) with snapshots?
 
-No. Object expiration is not supported on snapshot-enabled buckets.
+Not for current objects. A
+[Noncurrent Version Expiration](/docs/buckets/objects-expiration/#noncurrent-version-expiration)
+rule deletes old versions a set number of days after they were replaced, and
+keeps the versions that your snapshots read.
 
 ### Can I use object versioning APIs on snapshot-enabled buckets?
 

@@ -107,15 +107,17 @@ whole-bucket point-in-time [snapshots](/docs/snapshots/) and zero-copy
 
 Some restrictions apply for bucket type changes:
 
-- **Regular to Snapshot**: the bucket must not use object lifecycle rules or
-  object expiration (TTL) rules, since these are not supported on
-  snapshot-enabled buckets.
+- **Regular to Snapshot**: the bucket must not use object expiration (TTL) or
+  lifecycle rules other than
+  [Noncurrent Version Expiration](/docs/buckets/objects-expiration/#noncurrent-version-expiration)
+  rules.
 - **Snapshot to Regular**: the bucket must not be a fork parent or a fork child.
 
 :::note
 
 If a Snapshot bucket is converted to Regular, all object versions are still kept
-in the bucket.
+in the bucket. It still accepts only Noncurrent Version Expiration rules, which
+have no effect until you convert it back to Snapshot.
 
 :::
 
@@ -187,7 +189,10 @@ You can set an Object Lifecycle rule for objects in the bucket. This is useful
 for buckets that contain lots of old objects that are not accessed that often.
 They can be transitioned to a different storage tier after a certain period of
 time. For more information see the
-[Object Lifecycle](/docs/buckets/object-lifecycle-rules/) documentation.
+[Object Lifecycle](/docs/buckets/object-lifecycle-rules/) documentation. On a
+Snapshot bucket, use
+[Noncurrent Version Expiration](/docs/buckets/objects-expiration/#noncurrent-version-expiration)
+to delete old versions.
 
 ## Custom Domains
 

@@ -10,6 +10,15 @@ data. To store data in specific regions, set the bucket location when you create
 the bucket. See
 [Creating a bucket in a specific location](/docs/buckets/create-bucket/#creating-a-bucket-in-a-specific-location).
 
+:::note
+
+Some tools compare the region you configure with the value that
+`GetBucketLocation` returns, and fail when the two differ. In these tools, set
+the region to `global` for a Global bucket. For a single-region or multi-region
+bucket, set it to the bucket location, such as `iad` or `usa`.
+
+:::
+
 ## Bucket Locations
 
 A bucket's location type controls how your data is distributed across regions.

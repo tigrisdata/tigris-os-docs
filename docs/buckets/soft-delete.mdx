@@ -845,6 +845,10 @@ can be restored from its Version history panel the same way. A plain delete on a
 snapshot-enabled bucket behaves as usual — it records a delete marker and leaves
 earlier versions live and accessible.
 
+A version deleted by a
+[Noncurrent Version Expiration](/docs/buckets/objects-expiration/#noncurrent-version-expiration)
+rule also moves into the soft-deleted state.
+
 ## Things to note
 
 - Retention applies per bucket. Every soft-deleted object in the bucket uses the

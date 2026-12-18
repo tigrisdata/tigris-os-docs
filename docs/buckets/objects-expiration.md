@@ -222,9 +222,13 @@ Unless a snapshot exists at exactly that moment, Tigris returns
 more than `NoncurrentDays` days ago, or read from it with
 `X-Tigris-Snapshot-Version`.
 
-This stays true after you raise `NoncurrentDays` or disable or remove the rule,
-because versions from those moments may already be gone. To keep a moment, take
-a snapshot of it.
+For example, with `NoncurrentDays` set to 30, you can fork from any moment in
+the last 30 days, but from an earlier moment only if a snapshot was taken at
+exactly that time.
+
+The refusal stays after you raise `NoncurrentDays` or disable or remove the
+rule, because versions from those moments may already be gone. To keep a moment,
+take a snapshot of it.
 
 ## Things to note
 

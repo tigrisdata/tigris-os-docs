@@ -486,8 +486,8 @@ as a snapshot parameter value for `ListObjectsV2`, `GetObject`, `HeadObject` and
 `CopyObject` API calls, even if there is no snapshot created at that particular
 time. If the bucket has, or had, a
 [Noncurrent Version Expiration](/docs/buckets/objects-expiration/#moments-in-the-past)
-rule, a timestamp older than the rule's `NoncurrentDays` returns
-`400 InvalidArgument` unless a snapshot exists at exactly that time.
+rule, some older timestamps return `400 InvalidArgument` unless a snapshot
+exists at exactly that time.
 
 :::
 

@@ -132,10 +132,16 @@ tigris buckets create replay-from-good --fork-of agent-a-state
 Read any object at any past point in time without taking explicit snapshots
 first. The append-only log retains every write. Pass a nanosecond timestamp via
 the `X-Tigris-Snapshot-Version` header to answer "what did the agent know at
-time T?" during incident review. If the bucket has, or had, a
+time T?" during incident review.
+
+:::note
+
+If the bucket has, or had, a
 [Noncurrent Version Expiration](/docs/buckets/objects-expiration/#moments-in-the-past)
 rule, take named snapshots of the moments you need to keep: some older
 timestamps return an error.
+
+:::
 
 ```bash
 # List named snapshots to find the right timestamp

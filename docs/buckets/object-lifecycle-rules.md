@@ -263,9 +263,7 @@ sweep. There is no backfill flag — rules apply on the next scan, oldest-first.
 
 A [Snapshot bucket](/docs/snapshots/) accepts only
 [Noncurrent Version Expiration](/docs/buckets/objects-expiration/#noncurrent-version-expiration)
-rules. A rule with a transition, or an expiration by days or by date, returns
-`400 InvalidArgument` on a Snapshot bucket and on a bucket converted from
-Snapshot to Regular.
+rules.
 
 ## Things to note
 

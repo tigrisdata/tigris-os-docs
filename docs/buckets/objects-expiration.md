@@ -219,7 +219,8 @@ until you convert the bucket back.
 
 Unless a snapshot exists at exactly that moment, Tigris returns
 `400 InvalidArgument` when you fork, merge or restore the bucket from a moment
-more than `NoncurrentDays` days ago.
+more than `NoncurrentDays` days ago, or read from it with
+`X-Tigris-Snapshot-Version`.
 
 This stays true after you raise `NoncurrentDays` or disable or remove the rule,
 because versions from those moments may already be gone. To keep a moment, take

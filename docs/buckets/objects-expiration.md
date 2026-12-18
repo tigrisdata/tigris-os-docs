@@ -195,8 +195,7 @@ Save it as `lifecycle.json` and apply it:
 aws s3api put-bucket-lifecycle-configuration --bucket my-bucket --lifecycle-configuration file://lifecycle.json
 ```
 
-Tigris ignores `NoncurrentVersionTransition`, and `ExpiredObjectDeleteMarker`
-has no effect yet.
+`ExpiredObjectDeleteMarker` has no effect yet.
 
 A version expires `NoncurrentDays` days after it was replaced, rounded up to
 midnight UTC. If several rules match a key, the smallest `NoncurrentDays`
@@ -220,7 +219,8 @@ until you convert the bucket back.
 Unless a snapshot exists at exactly that moment, Tigris returns
 `400 InvalidArgument` when you fork, merge or restore the bucket from a moment
 more than `NoncurrentDays` days ago, or read from it with
-`X-Tigris-Snapshot-Version`.
+`X-Tigris-Snapshot-Version`. With several rules, the smallest `NoncurrentDays`
+sets this limit for the whole bucket, whatever each rule's prefix.
 
 For example, with `NoncurrentDays` set to 30, you can fork from any moment in
 the last 30 days, but from an earlier moment only if a snapshot was taken at

@@ -261,7 +261,7 @@ sweep. There is no backfill flag — rules apply on the next scan, oldest-first.
 
 ## Snapshot buckets
 
-A [Snapshot bucket](/docs/snapshots/) accepts only
+A [Snapshot bucket](/docs/snapshots/) supports only
 [Noncurrent Version Expiration](/docs/buckets/objects-expiration/#noncurrent-version-expiration)
 rules.
 

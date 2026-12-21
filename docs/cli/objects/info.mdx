@@ -1,6 +1,9 @@
 # tigris objects info
 
-Show metadata for an object (content type, size, modified date).
+Show metadata for an object: content type, size and modified date. On a bucket
+that keeps versions, it also shows the version ID. On a bucket with
+[Object Lock](/docs/buckets/object-lock/), it shows the legal hold status of the
+version, and its retention if it has one.
 
 **Alias:** `i`
 
@@ -34,4 +37,7 @@ tigris objects info t3://my-bucket/report.pdf
 
 # Output as JSON
 tigris objects info my-bucket report.pdf --format json
+
+# Show the lock state of a specific version
+tigris objects info my-bucket report.pdf --version-id abc123
 ```

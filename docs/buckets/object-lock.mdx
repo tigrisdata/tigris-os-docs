@@ -57,7 +57,14 @@ enabled, because Object Lock needs them. To do this in the Tigris Console, see
 [Using the Tigris Console](#using-the-tigris-console).
 
 <Tabs groupId="object-lock-client">
-<TabItem value="cli" label="AWS CLI" default>
+<TabItem value="tigris-cli" label="Tigris CLI" default>
+
+```bash
+tigris buckets create my-locked-bucket --enable-object-lock
+```
+
+</TabItem>
+<TabItem value="cli" label="AWS CLI">
 
 ```bash
 aws s3api create-bucket \
@@ -88,12 +95,30 @@ s3.create_bucket(
 The bucket must have snapshots enabled first. Then send
 `PutObjectLockConfiguration`:
 
+<Tabs groupId="object-lock-client">
+<TabItem value="tigris-cli" label="Tigris CLI" default>
+
+```bash
+tigris buckets enable-snapshots my-locked-bucket
+tigris buckets object-lock enable my-locked-bucket
+```
+
+The command asks you to confirm, because Object Lock cannot be disabled. Pass
+`--yes` to skip the question in a script. On a bucket that already has Object
+Lock, the command does nothing.
+
+</TabItem>
+<TabItem value="cli" label="AWS CLI">
+
 ```bash
 aws s3api put-object-lock-configuration \
   --bucket my-locked-bucket \
   --object-lock-configuration '{"ObjectLockEnabled": "Enabled"}' \
   --endpoint-url https://t3.storage.dev
 ```
+
+</TabItem>
+</Tabs>
 
 A bucket without snapshots answers `409 InvalidBucketState`.
 
@@ -109,6 +134,27 @@ Object Lock.
 A default retention gives every new version a retention without the writer
 asking for one. Set a mode, `GOVERNANCE` or `COMPLIANCE`, and a period in days
 or in years, not both. The period can be at most 36,500 days or 100 years.
+
+<Tabs groupId="object-lock-client">
+<TabItem value="tigris-cli" label="Tigris CLI" default>
+
+```bash
+# Set a default
+tigris buckets object-lock set my-locked-bucket --mode governance --days 30
+
+# Read the configuration back
+tigris buckets object-lock get my-locked-bucket
+
+# Remove the default
+tigris buckets object-lock set my-locked-bucket --mode none
+```
+
+Use `--years` instead of `--days` for a period in years. A `compliance` default
+asks you to confirm and shows the period. The command refuses a bucket that does
+not have Object Lock. It never enables Object Lock for you.
+
+</TabItem>
+<TabItem value="cli" label="AWS CLI">
 
 ```bash
 aws s3api put-object-lock-configuration \
@@ -127,6 +173,9 @@ aws s3api get-object-lock-configuration \
   --bucket my-locked-bucket \
   --endpoint-url https://t3.storage.dev
 ```
+
+</TabItem>
+</Tabs>
 
 Things to know about the default:
 
@@ -208,7 +257,19 @@ the S3 lock headers: `x-amz-object-lock-mode`,
 `x-amz-object-lock-retain-until-date` and `x-amz-object-lock-legal-hold`.
 
 <Tabs groupId="object-lock-client">
-<TabItem value="cli" label="AWS CLI" default>
+<TabItem value="tigris-cli" label="Tigris CLI" default>
+
+```bash
+tigris objects put my-locked-bucket reports/2026-q4.pdf ./2026-q4.pdf \
+  --retention-mode governance \
+  --retain-until 2027-12-31T00:00:00Z
+```
+
+Use `--retain-days` instead of `--retain-until` for a period from now, and
+`--legal-hold` to place a legal hold. The output shows the version ID.
+
+</TabItem>
+<TabItem value="cli" label="AWS CLI">
 
 ```bash
 aws s3api put-object \
@@ -264,6 +325,25 @@ VERSION_ID=$(aws s3api list-object-versions \
   --endpoint-url https://t3.storage.dev)
 ```
 
+<Tabs groupId="object-lock-client">
+<TabItem value="tigris-cli" label="Tigris CLI" default>
+
+```bash
+tigris objects set-retention my-locked-bucket reports/2026-q4.pdf \
+  --version-id "$VERSION_ID" \
+  --mode governance \
+  --until 2028-12-31T00:00:00Z
+
+# The Retention row shows the mode and the date
+tigris objects info my-locked-bucket reports/2026-q4.pdf --version-id "$VERSION_ID"
+```
+
+Use `--days` instead of `--until` for a period from now. A date without a time,
+such as `2028-12-31`, means midnight UTC.
+
+</TabItem>
+<TabItem value="cli" label="AWS CLI">
+
 ```bash
 aws s3api put-object-retention \
   --bucket my-locked-bucket \
@@ -279,6 +359,9 @@ aws s3api get-object-retention \
   --endpoint-url https://t3.storage.dev
 ```
 
+</TabItem>
+</Tabs>
+
 Anyone who can call `PutObjectRetention` can set a retention on a version that
 has none, and can extend a retention in its own mode. To shorten or remove a
 governance retention that is still running, or to change its mode, see
@@ -290,6 +373,20 @@ retention that is still running can only be extended. See
 
 Turn a legal hold on or off with `PutObjectLegalHold`, and read it with
 `GetObjectLegalHold`.
+
+<Tabs groupId="object-lock-client">
+<TabItem value="tigris-cli" label="Tigris CLI" default>
+
+```bash
+tigris objects set-legal-hold my-locked-bucket reports/2026-q4.pdf on \
+  --version-id "$VERSION_ID"
+
+# The Legal Hold row shows ON or OFF
+tigris objects info my-locked-bucket reports/2026-q4.pdf --version-id "$VERSION_ID"
+```
+
+</TabItem>
+<TabItem value="cli" label="AWS CLI">
 
 ```bash
 aws s3api put-object-legal-hold \
@@ -306,6 +403,9 @@ aws s3api get-object-legal-hold \
   --endpoint-url https://t3.storage.dev
 ```
 
+</TabItem>
+</Tabs>
+
 A legal hold has no bypass. To delete the version, first set the hold to `OFF`.
 
 ## Bypassing governance retention
@@ -315,6 +415,23 @@ under governance retention, or shorten or remove that retention. The request
 must also say so explicitly, with the `x-amz-bypass-governance-retention: true`
 header.
 
+<Tabs groupId="object-lock-client">
+<TabItem value="tigris-cli" label="Tigris CLI" default>
+
+```bash
+tigris objects delete my-locked-bucket reports/2026-q4.pdf \
+  --version-id "$VERSION_ID" \
+  --bypass-governance \
+  --yes
+```
+
+`--bypass-governance` needs `--version-id` or `--all-versions`. To shorten a
+governance retention instead, pass `--bypass-governance` to
+`tigris objects set-retention`.
+
+</TabItem>
+<TabItem value="cli" label="AWS CLI">
+
 ```bash
 aws s3api delete-object \
   --bucket my-locked-bucket \
@@ -323,6 +440,9 @@ aws s3api delete-object \
   --bypass-governance-retention \
   --endpoint-url https://t3.storage.dev
 ```
+
+</TabItem>
+</Tabs>
 
 Organization admins and the bucket owner hold this permission. No bucket role
 includes it: an Editor can set and extend a retention but cannot cut one short.
@@ -345,6 +465,22 @@ version has a governance retention that is still running, the change of mode
 also needs `--bypass-governance-retention` and the
 `s3:BypassGovernanceRetention` permission.
 
+<Tabs groupId="object-lock-client">
+<TabItem value="tigris-cli" label="Tigris CLI" default>
+
+```bash
+tigris objects set-retention my-locked-bucket reports/2026-q4.pdf \
+  --version-id "$VERSION_ID" \
+  --mode compliance \
+  --until 2028-12-31T00:00:00Z
+```
+
+The command shows the date and asks you to confirm. `--yes` skips the question,
+so check the date before you use it in a script.
+
+</TabItem>
+<TabItem value="cli" label="AWS CLI">
+
 ```bash
 aws s3api put-object-retention \
   --bucket my-locked-bucket \
@@ -353,6 +489,9 @@ aws s3api put-object-retention \
   --retention '{"Mode": "COMPLIANCE", "RetainUntilDate": "2028-12-31T00:00:00Z"}' \
   --endpoint-url https://t3.storage.dev
 ```
+
+</TabItem>
+</Tabs>
 
 While a compliance retention is running:
 

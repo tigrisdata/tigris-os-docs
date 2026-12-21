@@ -175,13 +175,47 @@ function extractMembers(
     if (ts.isTypeLiteralNode(type)) {
       visitMembers(type.members);
     }
-    // Handle union types (e.g. discriminated unions) — extract from first literal branch
+    // Union types (e.g. discriminated unions): list each property once. It is
+    // required only if every branch requires it, and `never` (a property a
+    // branch forbids) is dropped from its type. When a property has different
+    // types in different branches, one table cannot say which goes with which,
+    // so leave the table out; the code block above shows the exact union.
     if (ts.isUnionTypeNode(type)) {
-      for (const branch of type.types) {
-        if (ts.isTypeLiteralNode(branch)) {
-          visitMembers(branch.members);
+      const branches = type.types.filter(ts.isTypeLiteralNode);
+      const perBranch = branches.map((branch) => {
+        const start = members.length;
+        visitMembers(branch.members);
+        return members.splice(start);
+      });
+      const order: string[] = [];
+      const byName = new Map<string, MemberInfo[]>();
+      for (const branchMembers of perBranch) {
+        for (const m of branchMembers) {
+          if (!byName.has(m.name)) {
+            byName.set(m.name, []);
+            order.push(m.name);
+          }
+          byName.get(m.name)!.push(m);
         }
       }
+      const merged: MemberInfo[] = [];
+      for (const name of order) {
+        const variants = byName.get(name)!;
+        const types = [
+          ...new Set(variants.map((v) => v.type).filter((t) => t !== "never")),
+        ];
+        if (types.length > 1) return [];
+        merged.push({
+          name,
+          type: types[0] ?? "never",
+          optional:
+            variants.length < branches.length ||
+            variants.some((v) => v.optional),
+          jsdoc: variants.find((v) => v.jsdoc.length > 0)?.jsdoc ?? [],
+          deprecated: variants.find((v) => v.deprecated)?.deprecated,
+        });
+      }
+      members.push(...merged);
     }
     // Intersection types
     if (ts.isIntersectionTypeNode(type)) {
@@ -327,6 +361,7 @@ const CATEGORIES: Category[] = [
       "UpdateBucketOptions",
       "UpdateBucketResponse",
       "RemoveBucketOptions",
+      "BucketShares",
     ],
   },
   {
@@ -369,6 +404,7 @@ const CATEGORIES: Category[] = [
       "restoreBucket",
     ],
     types: [
+      "BucketSoftDelete",
       "ListVersionsOptions",
       "ListVersionsResponse",
       "ObjectVersion",
@@ -379,6 +415,38 @@ const CATEGORIES: Category[] = [
       "PurgeDeletedObjectResponse",
       "RestoreBucketOptions",
       "RestoreBucketResponse",
+    ],
+  },
+  {
+    title: "Object Lock",
+    anchor: "object-lock",
+    description:
+      "Protect object versions from deletion with a retention date or a legal hold. See [Object Lock](/docs/buckets/object-lock/) for how locks behave and the permissions each call needs. Enable it on a new bucket with `createBucket(name, { enableObjectLock: true })`; `put` and `copy` take `retention` and `legalHold`, `remove` takes `bypassGovernance`, and `head` returns the lock of a version.",
+    functions: [
+      "getBucketObjectLock",
+      "enableBucketObjectLock",
+      "setBucketDefaultRetention",
+      "getObjectRetention",
+      "setObjectRetention",
+      "getObjectLegalHold",
+      "setObjectLegalHold",
+    ],
+    types: [
+      "ObjectLockMode",
+      "ObjectRetention",
+      "BucketObjectLock",
+      "BucketObjectLockDefaultRetention",
+      "GetBucketObjectLockOptions",
+      "EnableBucketObjectLockOptions",
+      "EnableBucketObjectLockResponse",
+      "SetBucketDefaultRetentionOptions",
+      "SetBucketDefaultRetentionResponse",
+      "GetObjectRetentionOptions",
+      "SetObjectRetentionOptions",
+      "SetObjectRetentionResponse",
+      "GetObjectLegalHoldOptions",
+      "SetObjectLegalHoldOptions",
+      "SetObjectLegalHoldResponse",
     ],
   },
   {

@@ -1,0 +1,47 @@
+# tigris objects set-legal-hold
+
+Turn the legal hold on an object version on or off, on a bucket with
+[Object Lock](/docs/buckets/object-lock/). A version with a legal hold cannot be
+deleted until the hold is off, whatever its retention. A legal hold has no end
+date and no bypass.
+
+**Alias:** `lh`
+
+## Usage
+
+```bash
+tigris objects set-legal-hold <bucket> [key] <status> [flags]
+t3 o lh <bucket> [key] <status> [flags]
+```
+
+If the bucket argument contains the full path (e.g.
+`t3://my-bucket/report.pdf`), the `key` argument can be omitted. Without
+`--version-id`, the command acts on the current version.
+
+## Arguments
+
+| Name     | Required | Description                                          |
+| -------- | -------- | ---------------------------------------------------- |
+| `bucket` | Yes      | Bucket name, or a full path (`t3://bucket/key`)      |
+| `key`    | No       | Object key. Omit if `bucket` contains the full path. |
+| `status` | Yes      | Legal hold status. Options: `on`, `off`              |
+
+## Flags
+
+| Name           | Required | Default | Description                                                  |
+| -------------- | -------- | ------- | ------------------------------------------------------------ |
+| `--version-id` | No       | —       | Object version to update. Omit to update the current version |
+| `--format`     | No       | `table` | Output format. Options: `json`, `table`, `xml`               |
+
+## Examples
+
+```bash
+# Place a legal hold on the current version
+tigris objects set-legal-hold my-bucket report.pdf on
+
+# Release it, using a t3:// path
+tigris objects set-legal-hold t3://my-bucket/report.pdf off
+
+# Place a legal hold on a specific version
+tigris objects set-legal-hold my-bucket report.pdf on --version-id abc123
+```

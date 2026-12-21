@@ -15,11 +15,12 @@ t3 o d <bucket> <key> [flags]
 
 ## Flags
 
-| Name             | Required | Default | Description                                                                                              |
-| ---------------- | -------- | ------- | -------------------------------------------------------------------------------------------------------- |
-| `--version-id`   | No       | —       | Hard-delete a specific object version (requires bucket versioning). Targets a single key                 |
-| `--all-versions` | No       | —       | Hard-delete every version and delete marker for the given key(s). Mutually exclusive with `--version-id` |
-| `--yes`, `-y`    | No       | —       | Skip confirmation prompts                                                                                |
+| Name                  | Required | Default | Description                                                                                                                                                        |
+| --------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--version-id`        | No       | —       | Hard-delete a specific object version (requires bucket versioning). Targets a single key                                                                           |
+| `--all-versions`      | No       | —       | Hard-delete every version and delete marker for the given key(s). Mutually exclusive with `--version-id`                                                           |
+| `--bypass-governance` | No       | —       | Delete versions under a `governance` retention before their date. Needs the `s3:BypassGovernanceRetention` permission. Requires `--version-id` or `--all-versions` |
+| `--yes`, `-y`         | No       | —       | Skip confirmation prompts                                                                                                                                          |
 
 ## Examples
 
@@ -35,7 +36,21 @@ tigris objects delete my-bucket old-file.txt --version-id abc123 --yes
 
 # On a versioned bucket: nuke every version and delete marker for a key
 tigris objects delete my-bucket old-file.txt --all-versions --yes
+
+# On an Object Lock bucket: delete a version under governance retention
+tigris objects delete my-bucket old-file.txt --version-id abc123 --bypass-governance --yes
 ```
+
+## Buckets with Object Lock
+
+On a bucket with [Object Lock](/docs/buckets/object-lock/), a plain delete
+succeeds: it adds a delete marker and the locked version stays. A delete with
+`--version-id` or `--all-versions` is refused for a version that is still
+locked.
+
+`--bypass-governance` lifts a `governance` retention for the delete. It does not
+lift a legal hold or a `compliance` retention. Turn a legal hold off first with
+[`objects set-legal-hold`](/docs/cli/objects/set-legal-hold).
 
 ## Buckets with soft delete enabled
 

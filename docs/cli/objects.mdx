@@ -14,19 +14,21 @@ t3 o <operation> [flags]
 
 ## Commands
 
-| Command                              | Description                                                          |
-| ------------------------------------ | -------------------------------------------------------------------- |
-| [`list`](list)                       | List objects in a bucket, optionally filtered by a key prefix        |
-| [`list-versions`](list-versions)     | List object versions and delete markers (requires bucket versioning) |
-| [`get`](get)                         | Download an object by key                                            |
-| [`put`](put)                         | Upload a local file as an object                                     |
-| [`delete`](delete)                   | Delete one or more objects by key                                    |
-| [`set-access`](set-access)           | Set the access level (public or private) on an existing object       |
-| [`info`](info)                       | Show metadata for an object (content type, size, modified date)      |
-| [`restore`](restore)                 | Restore an archived object (e.g. GLACIER tier) for a number of days  |
-| [`restore-info`](restore-info)       | Show the restore state of an archived object                         |
-| [`restore-deleted`](restore-deleted) | Restore a soft-deleted object within its retention window            |
-| [`purge`](purge)                     | Permanently destroy a soft-deleted object version                    |
+| Command                              | Description                                                            |
+| ------------------------------------ | ---------------------------------------------------------------------- |
+| [`list`](list)                       | List objects in a bucket, optionally filtered by a key prefix          |
+| [`list-versions`](list-versions)     | List object versions and delete markers (requires bucket versioning)   |
+| [`get`](get)                         | Download an object by key                                              |
+| [`put`](put)                         | Upload a local file as an object                                       |
+| [`delete`](delete)                   | Delete one or more objects by key                                      |
+| [`set-access`](set-access)           | Set the access level (public or private) on an existing object         |
+| [`info`](info)                       | Show metadata for an object, and its lock state on Object Lock buckets |
+| [`set-retention`](set-retention)     | Set or extend the retention of an object version (Object Lock)         |
+| [`set-legal-hold`](set-legal-hold)   | Turn the legal hold on an object version on or off (Object Lock)       |
+| [`restore`](restore)                 | Restore an archived object (e.g. GLACIER tier) for a number of days    |
+| [`restore-info`](restore-info)       | Show the restore state of an archived object                           |
+| [`restore-deleted`](restore-deleted) | Restore a soft-deleted object within its retention window              |
+| [`purge`](purge)                     | Permanently destroy a soft-deleted object version                      |
 
 `tigris objects set` is deprecated. Use [`set-access`](set-access) to change
 ACLs and [`tigris mv`](/docs/cli/mv) to rename objects.

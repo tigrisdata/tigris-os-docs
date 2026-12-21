@@ -1,0 +1,33 @@
+# tigris buckets object-lock get
+
+Show whether Object Lock is enabled on a bucket and its default retention.
+
+**Alias:** `g`
+
+## Usage
+
+```bash
+tigris buckets object-lock get <name> [flags]
+t3 b ol g <name> [flags]
+```
+
+## Arguments
+
+| Name   | Required | Description |
+| ------ | -------- | ----------- |
+| `name` | Yes      | Bucket name |
+
+## Flags
+
+| Name       | Required | Default | Description                                    |
+| ---------- | -------- | ------- | ---------------------------------------------- |
+| `--format` | No       | `table` | Output format. Options: `json`, `table`, `xml` |
+
+## Examples
+
+```bash
+tigris buckets object-lock get my-bucket
+
+# Output as JSON
+tigris buckets object-lock get my-bucket --json
+```

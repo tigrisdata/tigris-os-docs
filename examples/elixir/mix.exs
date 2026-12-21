@@ -21,12 +21,12 @@ defmodule GettingStarted.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:ex_aws, "~> 2.0"},
+      {:ex_aws, "~> 2.8"},
       {:ex_aws_s3, "~> 2.0"},
-      {:httpoison, "~> 2.1"},
+      {:httpoison, "~> 3.0"},
       {:poison, "~> 3.0"},
-      {:hackney, "~> 1.9"},
-      {:sweet_xml, "~> 0.6.6"},
+      {:hackney, "~> 4.0"},
+      {:sweet_xml, "~> 0.7"},
       {:jason, "~> 1.1"},
       {:uuid, "~> 1.1"}
     ]

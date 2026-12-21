@@ -18,13 +18,18 @@ you need a specific type.
 
 ## Flags
 
-| Name                   | Required | Default   | Description                                                                                                           |
-| ---------------------- | -------- | --------- | --------------------------------------------------------------------------------------------------------------------- |
-| `--access`, `-a`       | No       | `private` | Access level. Options: `public`, `private`                                                                            |
-| `--content-type`, `-t` | No       | —         | Content type (auto-detected from extension if omitted)                                                                |
-| `--cache-control`      | No       | —         | `Cache-Control` header stored with the object and returned on every read (e.g. `public, max-age=31536000, immutable`) |
-| `--no-overwrite`       | No       | —         | Fail instead of replacing the object if the key already exists, including when another upload creates it first        |
-| `--format`, `-f`       | No       | `table`   | Output format. Options: `json`, `table`, `xml`                                                                        |
+| Name                   | Required | Default   | Description                                                                                                                                                                                                                                                               |
+| ---------------------- | -------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--access`, `-a`       | No       | `private` | Access level. Options: `public`, `private`                                                                                                                                                                                                                                |
+| `--content-type`, `-t` | No       | —         | Content type (auto-detected from extension if omitted)                                                                                                                                                                                                                    |
+| `--cache-control`      | No       | —         | `Cache-Control` header stored with the object and returned on every read (e.g. `public, max-age=31536000, immutable`)                                                                                                                                                     |
+| `--no-overwrite`       | No       | —         | Fail instead of replacing the object if the key already exists, including when another upload creates it first                                                                                                                                                            |
+| `--retention-mode`     | No       | —         | Lock the new version with this retention mode, instead of the bucket default. Options: `governance`, `compliance`. Requires [Object Lock](/docs/buckets/object-lock/) on the bucket and `--retain-until` or `--retain-days`. A `compliance` retention asks you to confirm |
+| `--retain-until`       | No       | —         | Keep the new version until this date, in ISO 8601 (e.g. `2027-01-31`, read as midnight UTC, or `2027-01-31T12:00:00Z`). Requires `--retention-mode`                                                                                                                       |
+| `--retain-days`        | No       | —         | Keep the new version for this many days from now. Requires `--retention-mode`                                                                                                                                                                                             |
+| `--legal-hold`         | No       | —         | Place a legal hold on the new version. It stays until you turn it off with [`objects set-legal-hold`](/docs/cli/objects/set-legal-hold). Requires Object Lock on the bucket                                                                                               |
+| `--yes`, `-y`          | No       | —         | Skip the confirmation prompt                                                                                                                                                                                                                                              |
+| `--format`, `-f`       | No       | `table`   | Output format. Options: `json`, `table`, `xml`                                                                                                                                                                                                                            |
 
 ## Examples
 
@@ -40,6 +45,12 @@ tigris objects put my-bucket logo.png ./logo.png --cache-control 'public, max-ag
 
 # Fail if the key already exists
 tigris objects put my-bucket report.pdf ./report.pdf --no-overwrite
+
+# On an Object Lock bucket: keep the new version for 30 days
+tigris objects put my-bucket report.pdf ./report.pdf --retention-mode governance --retain-days 30
+
+# On an Object Lock bucket: place a legal hold on the new version
+tigris objects put my-bucket evidence.zip ./evidence.zip --legal-hold
 
 # Upload piped data from stdin (omit the file argument)
 echo 'hello' | tigris objects put my-bucket hello.txt

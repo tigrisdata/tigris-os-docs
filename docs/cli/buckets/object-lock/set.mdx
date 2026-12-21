@@ -1,0 +1,55 @@
+# tigris buckets object-lock set
+
+Set or remove the default retention that applies to every new object version in
+the bucket. Versions written before the change keep their retention.
+
+**Alias:** `s`
+
+## Usage
+
+```bash
+tigris buckets object-lock set <name> [flags]
+t3 b ol s <name> [flags]
+```
+
+The bucket must already have Object Lock. The command does not enable it for
+you: on a bucket without Object Lock, it fails and names the
+[`enable`](/docs/cli/buckets/object-lock/enable) command to run first.
+
+A new or changed default takes a few seconds to take effect. A version written
+in that time gets the previous default, or no retention.
+
+A `compliance` default cannot be shortened or removed by anyone on the versions
+it locks, so the command shows the period and asks you to confirm.
+
+## Arguments
+
+| Name   | Required | Description |
+| ------ | -------- | ----------- |
+| `name` | Yes      | Bucket name |
+
+## Flags
+
+| Name           | Required | Default | Description                                                                                                                                                                    |
+| -------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--mode`, `-m` | Yes      | —       | Retention mode for new versions. Options: `governance` (callers with `s3:BypassGovernanceRetention` can lift it early), `compliance` (nobody can), `none` (remove the default) |
+| `--days`, `-d` | No       | —       | Keep each new version for this many days (1-36500). Mutually exclusive with `--years`                                                                                          |
+| `--years`      | No       | —       | Keep each new version for this many years (1-100). Mutually exclusive with `--days`                                                                                            |
+| `--yes`, `-y`  | No       | —       | Skip the confirmation prompt                                                                                                                                                   |
+| `--format`     | No       | `table` | Output format. Options: `json`, `table`                                                                                                                                        |
+
+With `governance` or `compliance`, pass exactly one of `--days` or `--years`.
+With `none`, pass neither.
+
+## Examples
+
+```bash
+# Keep every new version for 30 days in governance mode
+tigris buckets object-lock set my-bucket --mode governance --days 30
+
+# Keep every new version for 7 years in compliance mode
+tigris buckets object-lock set my-bucket --mode compliance --years 7
+
+# Remove the default retention
+tigris buckets object-lock set my-bucket --mode none
+```

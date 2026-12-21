@@ -7,8 +7,8 @@ static website generator.
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/en/download/) version >= 18 or above (which can
-  be checked by running node -v).
+- [Node.js](https://nodejs.org/en/download/) version 22.19 or later. Run
+  `node -v` to see your version.
 - [Python](https://www.python.org/downloads/)
 - [pip](https://pip.pypa.io/en/stable/installation/)
 

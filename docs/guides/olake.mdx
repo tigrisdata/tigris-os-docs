@@ -1,0 +1,109 @@
+---
+description:
+  "Use Tigris as an OLake Go destination: write database tables as Parquet files
+  to a Tigris bucket through the Tigris S3 endpoint."
+keywords:
+  [
+    olake,
+    olake go,
+    parquet,
+    change data capture,
+    cdc,
+    postgres,
+    object storage,
+    STORAGE,
+  ]
+---
+
+# OLake on Tigris
+
+[OLake Go](https://olake.io/docs/) is an open-source EL (Extract-Load) platform
+that writes Apache Iceberg tables or Parquet files to object storage. It
+supports Incremental Sync, Change Data Capture (CDC), and stateful, resumable
+syncs.
+
+This guide writes Parquet files from a database to a Tigris bucket through the
+Tigris S3 endpoint.
+
+## Prerequisites
+
+- A Tigris **bucket**, and an access key with **ReadWrite** access to it (see
+  the [Access Key guide](/docs/iam/manage-access-key/#create-an-access-key))
+- Docker
+- A config folder with a `source.json` for your database. For Postgres, see the
+  [OLake Go Postgres source](https://olake.io/docs/connectors/postgres/).
+
+## Configure the destination
+
+In the config folder, create `destination.json`:
+
+```json
+{
+  "type": "PARQUET",
+  "writer": {
+    "s3_bucket": "my-bucket",
+    "s3_region": "auto",
+    "s3_access_key": "tid_YOUR_ACCESS_KEY",
+    "s3_secret_key": "tsec_YOUR_SECRET_KEY",
+    "s3_endpoint": "https://t3.storage.dev",
+    "s3_path": "/olake"
+  }
+}
+```
+
+`s3_endpoint` and `s3_region` are the Tigris-specific parts. Put the bucket name
+without `s3://`.
+
+Check the destination. Replace `[SOURCE-TYPE]` with your source, for example
+`postgres`:
+
+```bash
+docker run --pull=always \
+-v "[PATH_OF_CONFIG_FOLDER]:/mnt/config" \
+olakego/source-[SOURCE-TYPE]:latest \
+check \
+--destination /mnt/config/destination.json
+```
+
+A passing check prints a `connectionStatus` line with `"status":"SUCCEEDED"`.
+OLake Go creates a test folder named `olake_writer_test` with a single text file
+in it.
+
+## Run a sync
+
+Discover the tables in your source:
+
+```bash
+docker run --pull=always \
+-v "[PATH_OF_CONFIG_FOLDER]:/mnt/config" \
+olakego/source-[SOURCE-TYPE]:latest \
+discover \
+--config /mnt/config/source.json
+```
+
+Start the first sync:
+
+```bash
+docker run --pull=always \
+-v "[PATH_OF_CONFIG_FOLDER]:/mnt/config" \
+olakego/source-[SOURCE-TYPE]:latest \
+sync \
+--config /mnt/config/source.json \
+--selected-streams /mnt/config/selected_streams.json \
+--available-streams /mnt/config/available_streams.json \
+--destination /mnt/config/destination.json
+```
+
+The first sync writes `state.json` to the config folder. For later CDC or
+incremental syncs, add `--state /mnt/config/state.json` to the same command.
+
+## Check the files
+
+List the files in the bucket:
+
+```bash
+aws s3 ls --recursive s3://my-bucket/olake/ --endpoint-url https://t3.storage.dev
+```
+
+Each table gets a folder, for example `olake/postgres_shop_public/orders/`, with
+`.parquet` files in it.

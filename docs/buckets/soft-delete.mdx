@@ -162,8 +162,9 @@ await updateBucket("my-bucket", {
 ```
 
 `retentionDays` must be between 7 and 90. `createBucket` returns an error for an
-out-of-range value without sending a request. `updateBucket` does not check the
-range, so the API rejects the request.
+out-of-range value without sending a request. `updateBucket` leaves the check to
+the API, which rejects an out-of-range value but treats `0` as the default 7
+days.
 
 </TabItem>
 <TabItem value="python" label="Python">

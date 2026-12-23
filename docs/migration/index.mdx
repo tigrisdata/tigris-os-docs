@@ -247,10 +247,25 @@ Each `set-migration` call replaces all migration settings, so a call without
 
 :::
 
+:::note
+
+`tigris buckets migrate` waits until every object that it finds is in Tigris, so
+it does not finish if the path contains skipped objects. Run it on prefixes that
+contain no skipped objects.
+
+:::
+
+:::warning
+
+Skipped objects can exist only in the source bucket. Before you disable
+migration or decommission the source bucket, copy the ones that you still need.
+
+:::
+
 See [`tigris buckets set-migration`](/docs/cli/buckets/set-migration) for the
 pattern syntax and limits. You can also set patterns in the **Skip patterns**
-field of the Dashboard migration settings, or with `skipPatterns` in the
-TypeScript SDK's `setBucketMigration`.
+field of the Dashboard migration settings, or with `dataMigration.skipPatterns`
+in the TypeScript SDK's `setBucketMigration`.
 
 ## Copying object ACLs
 

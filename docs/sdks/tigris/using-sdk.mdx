@@ -764,14 +764,6 @@ if (result.error) {
 }
 ```
 
-#### Create a bucket with soft delete
-
-```ts
-const result = await createBucket("my-bucket", {
-  softDelete: { enabled: true, retentionDays: 30 },
-});
-```
-
 ## Getting bucket information
 
 `getBucketInfo` function can be used to retrieve information about a specific

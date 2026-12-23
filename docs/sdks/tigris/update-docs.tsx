@@ -47,23 +47,30 @@ function printNode(node: ts.Node, src: ts.SourceFile): string {
   return printer.printNode(ts.EmitHint.Unspecified, node, src);
 }
 
-// The prose repeats the type's comment, and the table, if there is one, repeats
-// its members' comments. Comments on nested members appear only in the code.
-function stripRepeatedJsDoc(text: string, hasTable: boolean): string {
-  const repeated = hasTable
-    ? /^( {4})?\/\*\*[\s\S]*?\*\/\n/gm
-    : /^\/\*\*[\s\S]*?\*\/\n/gm;
-  return text.replace(repeated, "");
+// Leaves out only the comments that the prose or the table shows.
+function printType(
+  node: ts.TypeAliasDeclaration | ts.InterfaceDeclaration,
+  members: MemberInfo[],
+  src: ts.SourceFile,
+): string {
+  const shown: ts.Node[] = members.map((m) => m.node);
+  if (getTagDocs(node).length === 0) shown.push(node);
+  for (const n of shown) {
+    ts.setEmitFlags(n, ts.EmitFlags.NoLeadingComments);
+  }
+  return printNode(node, src).replace(/^declare\s+/, "");
 }
 
 function getTagDocs(node: ts.Node): string[] {
   return ts
     .getJSDocTags(node)
     .filter((tag) => tag.tagName.text !== "deprecated")
-    .map(
-      (tag) =>
-        `(${tag.tagName.text}: \`${ts.getTextOfJSDocComment(tag.comment)}\`)`,
-    );
+    .map((tag) => {
+      const text = ts.getTextOfJSDocComment(tag.comment);
+      return text
+        ? `(${tag.tagName.text}: \`${text}\`)`
+        : `(${tag.tagName.text})`;
+    });
 }
 
 function getJsDoc(node: ts.Node): string[] {
@@ -122,6 +129,7 @@ interface TypeInfo {
 }
 
 interface MemberInfo {
+  node: ts.PropertySignature;
   name: string;
   type: string;
   optional: boolean;
@@ -181,6 +189,7 @@ function extractMembers(
           ? printNode(m.type, src).replace(/\/\*\*[\s\S]*?\*\/\s*/g, "")
           : "unknown";
         members.push({
+          node: m,
           name: memberName,
           type: memberType,
           optional: !!m.questionToken,
@@ -226,13 +235,16 @@ function extractMembers(
           ...new Set(variants.map((v) => v.type).filter((t) => t !== "never")),
         ];
         if (types.length > 1) return [];
+        const documented =
+          variants.find((v) => v.jsdoc.length > 0) ?? variants[0];
         merged.push({
+          node: documented.node,
           name,
           type: types[0] ?? "never",
           optional:
             variants.length < branches.length ||
             variants.some((v) => v.optional),
-          jsdoc: variants.find((v) => v.jsdoc.length > 0)?.jsdoc ?? [],
+          jsdoc: documented.jsdoc,
           deprecated: variants.find((v) => v.deprecated)?.deprecated,
         });
       }
@@ -262,10 +274,7 @@ function extractTypes(src: ts.SourceFile): Map<string, TypeInfo> {
       const members = extractMembers(stmt, src);
       types.set(name, {
         name,
-        text: stripRepeatedJsDoc(
-          printNode(stmt, src),
-          members.length > 0,
-        ).replace(/^declare\s+/, ""),
+        text: printType(stmt, members, src),
         jsdoc: getJsDoc(stmt),
         deprecated: hasDeprecatedTag(stmt),
         members,
@@ -276,10 +285,7 @@ function extractTypes(src: ts.SourceFile): Map<string, TypeInfo> {
       const members = extractMembers(stmt, src);
       types.set(name, {
         name,
-        text: stripRepeatedJsDoc(
-          printNode(stmt, src),
-          members.length > 0,
-        ).replace(/^declare\s+/, ""),
+        text: printType(stmt, members, src),
         jsdoc: getJsDoc(stmt),
         deprecated: hasDeprecatedTag(stmt),
         members,

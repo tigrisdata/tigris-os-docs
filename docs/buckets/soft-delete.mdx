@@ -154,7 +154,8 @@ await updateBucket("my-bucket", {
 });
 ```
 
-`retentionDays` must be between 7 and 90.
+`retentionDays` must be between 7 and 90. `updateBucket`, but not
+`createBucket`, also accepts `0` for the default 7 days.
 
 </TabItem>
 <TabItem value="python" label="Python">

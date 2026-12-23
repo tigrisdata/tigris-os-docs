@@ -237,7 +237,9 @@ contain no skipped objects.
 :::warning
 
 Skipped objects may exist only in the source bucket. Before you disable
-migration or decommission the source bucket, copy the ones that you still need.
+migration or decommission the source bucket, remove the patterns that match
+objects you still need, run `tigris buckets migrate`, and check that it
+completes without failures.
 
 :::
 

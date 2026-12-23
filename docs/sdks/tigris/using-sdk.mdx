@@ -181,6 +181,7 @@ put(path: string, body: string | ReadableStream | Blob | Buffer, options?: PutOp
 | allowOverwrite     | No           | Whether to allow overwriting the object. Default is `true`.                                                                                             |
 | contentType        | No           | Set the content type of the object. If not provided, the content type will be inferred from the extension of the path.                                  |
 | contentDisposition | No           | Set the content disposition of the object. Possible values are `inline` and `attachment`. Default is `inline`. Use `attachment` for downloadable files. |
+| metadata           | No           | User metadata to store with the object, as string key-value pairs: `{ owner: 'alice' }`.                                                                |
 | multipart          | No           | Pass `multipart: true` when uploading large objects. It will split the object into multiple parts and upload them in parallel.                          |
 | abortController    | No           | An AbortController instance to abort the upload.                                                                                                        |
 | onUploadProgress   | No           | Callback to track upload progress: `onUploadProgress({loaded: number, total: number, percentage: number})`.                                             |
@@ -502,7 +503,7 @@ list(options?: ListOptions): Promise<TigrisStorageResponse<ListResponse, Error>>
 | --------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | delimiter       | No           | A delimiter is a character that you use to group keys.                                                                                                                                   |
 | prefix          | No           | Limits the items to keys that begin with the specified prefix.                                                                                                                           |
-| limit           | No           | The maximum number of objects to return. By default, returns up to 100 objects.                                                                                                          |
+| limit           | No           | The maximum number of objects to return. By default, returns up to 1,000 objects.                                                                                                        |
 | paginationToken | No           | The pagination token to continue listing objects from the previous request.                                                                                                              |
 | includeMetadata | No           | Return each object's user metadata as `metadata`. Outside the bucket's location, the listing is empty unless the bucket has [global user metadata](/docs/objects/global-user-metadata/). |
 | config          | No           | A configuration object to override the [default configuration](#authentication).                                                                                                         |

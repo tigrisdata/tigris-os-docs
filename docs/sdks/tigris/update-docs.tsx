@@ -47,9 +47,23 @@ function printNode(node: ts.Node, src: ts.SourceFile): string {
   return printer.printNode(ts.EmitHint.Unspecified, node, src);
 }
 
-// Prose and tables repeat these; nested member docs appear only here.
-function stripRepeatedJsDoc(text: string): string {
-  return text.replace(/^( {4})?\/\*\*[\s\S]*?\*\/\n/gm, "");
+// The prose repeats the type's comment, and the table, if there is one, repeats
+// its members' comments. Comments on nested members appear only in the code.
+function stripRepeatedJsDoc(text: string, hasTable: boolean): string {
+  const repeated = hasTable
+    ? /^( {4})?\/\*\*[\s\S]*?\*\/\n/gm
+    : /^\/\*\*[\s\S]*?\*\/\n/gm;
+  return text.replace(repeated, "").replace(/^declare\s+/, "");
+}
+
+function getTagDocs(node: ts.Node): string[] {
+  return ts
+    .getJSDocTags(node)
+    .filter((tag) => tag.tagName.text !== "deprecated")
+    .map(
+      (tag) =>
+        `(${tag.tagName.text}: \`${ts.getTextOfJSDocComment(tag.comment)}\`)`,
+    );
 }
 
 function getJsDoc(node: ts.Node): string[] {
@@ -170,7 +184,7 @@ function extractMembers(
           name: memberName,
           type: memberType,
           optional: !!m.questionToken,
-          jsdoc: getJsDoc(m),
+          jsdoc: [...getJsDoc(m), ...getTagDocs(m)],
           deprecated: hasDeprecatedTag(m),
         });
       }
@@ -245,28 +259,24 @@ function extractTypes(src: ts.SourceFile): Map<string, TypeInfo> {
   for (const stmt of src.statements) {
     if (ts.isTypeAliasDeclaration(stmt)) {
       const name = stmt.name.text;
+      const members = extractMembers(stmt, src);
       types.set(name, {
         name,
-        text: stripRepeatedJsDoc(printNode(stmt, src)).replace(
-          /^declare\s+/,
-          "",
-        ),
+        text: stripRepeatedJsDoc(printNode(stmt, src), members.length > 0),
         jsdoc: getJsDoc(stmt),
         deprecated: hasDeprecatedTag(stmt),
-        members: extractMembers(stmt, src),
+        members,
       });
     }
     if (ts.isInterfaceDeclaration(stmt)) {
       const name = stmt.name.text;
+      const members = extractMembers(stmt, src);
       types.set(name, {
         name,
-        text: stripRepeatedJsDoc(printNode(stmt, src)).replace(
-          /^declare\s+/,
-          "",
-        ),
+        text: stripRepeatedJsDoc(printNode(stmt, src), members.length > 0),
         jsdoc: getJsDoc(stmt),
         deprecated: hasDeprecatedTag(stmt),
-        members: extractMembers(stmt, src),
+        members,
       });
     }
     if (ts.isEnumDeclaration(stmt)) {

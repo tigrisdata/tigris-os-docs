@@ -47,32 +47,6 @@ function printNode(node: ts.Node, src: ts.SourceFile): string {
   return printer.printNode(ts.EmitHint.Unspecified, node, src);
 }
 
-// Leaves out only the comments that the prose or the table shows.
-function printType(
-  node: ts.TypeAliasDeclaration | ts.InterfaceDeclaration,
-  members: MemberInfo[],
-  src: ts.SourceFile,
-): string {
-  const shown: ts.Node[] = members.map((m) => m.node);
-  if (getTagDocs(node).length === 0) shown.push(node);
-  for (const n of shown) {
-    ts.setEmitFlags(n, ts.EmitFlags.NoLeadingComments);
-  }
-  return printNode(node, src).replace(/^declare\s+/, "");
-}
-
-function getTagDocs(node: ts.Node): string[] {
-  return ts
-    .getJSDocTags(node)
-    .filter((tag) => tag.tagName.text !== "deprecated")
-    .map((tag) => {
-      const text = ts.getTextOfJSDocComment(tag.comment);
-      return text
-        ? `(${tag.tagName.text}: \`${text}\`)`
-        : `(${tag.tagName.text})`;
-    });
-}
-
 function getJsDoc(node: ts.Node): string[] {
   const docs: string[] = [];
   // @ts-expect-error internal API
@@ -129,7 +103,6 @@ interface TypeInfo {
 }
 
 interface MemberInfo {
-  node: ts.PropertySignature;
   name: string;
   type: string;
   optional: boolean;
@@ -189,11 +162,10 @@ function extractMembers(
           ? printNode(m.type, src).replace(/\/\*\*[\s\S]*?\*\/\s*/g, "")
           : "unknown";
         members.push({
-          node: m,
           name: memberName,
           type: memberType,
           optional: !!m.questionToken,
-          jsdoc: [...getJsDoc(m), ...getTagDocs(m)],
+          jsdoc: getJsDoc(m),
           deprecated: hasDeprecatedTag(m),
         });
       }
@@ -235,16 +207,13 @@ function extractMembers(
           ...new Set(variants.map((v) => v.type).filter((t) => t !== "never")),
         ];
         if (types.length > 1) return [];
-        const documented =
-          variants.find((v) => v.jsdoc.length > 0) ?? variants[0];
         merged.push({
-          node: documented.node,
           name,
           type: types[0] ?? "never",
           optional:
             variants.length < branches.length ||
             variants.some((v) => v.optional),
-          jsdoc: documented.jsdoc,
+          jsdoc: variants.find((v) => v.jsdoc.length > 0)?.jsdoc ?? [],
           deprecated: variants.find((v) => v.deprecated)?.deprecated,
         });
       }
@@ -271,24 +240,22 @@ function extractTypes(src: ts.SourceFile): Map<string, TypeInfo> {
   for (const stmt of src.statements) {
     if (ts.isTypeAliasDeclaration(stmt)) {
       const name = stmt.name.text;
-      const members = extractMembers(stmt, src);
       types.set(name, {
         name,
-        text: printType(stmt, members, src),
+        text: printNode(stmt, src).replace(/^declare\s+/, ""),
         jsdoc: getJsDoc(stmt),
         deprecated: hasDeprecatedTag(stmt),
-        members,
+        members: extractMembers(stmt, src),
       });
     }
     if (ts.isInterfaceDeclaration(stmt)) {
       const name = stmt.name.text;
-      const members = extractMembers(stmt, src);
       types.set(name, {
         name,
-        text: printType(stmt, members, src),
+        text: printNode(stmt, src).replace(/^declare\s+/, ""),
         jsdoc: getJsDoc(stmt),
         deprecated: hasDeprecatedTag(stmt),
-        members,
+        members: extractMembers(stmt, src),
       });
     }
     if (ts.isEnumDeclaration(stmt)) {

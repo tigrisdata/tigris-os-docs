@@ -63,12 +63,22 @@ function executeWithConcurrency<T>(
 type UploadOptions = {
   access?: "public" | "private";
   addRandomSuffix?: boolean;
+  /**
+   * When `false`, the upload fails with `File already exists` instead of
+   * replacing an existing object (sent as `If-None-Match: *`). Multipart
+   * uploads need a server whose `handleClientUpload` supports this option.
+   * Default is `true`.
+   */
   allowOverwrite?: boolean;
   contentType?: string;
   contentDisposition?: "attachment" | "inline";
   url?: string;
   multipart?: boolean;
   partSize?: number;
+  /**
+   * Maximum number of concurrent part uploads for multipart uploads
+   * @default 4
+   */
   concurrency?: number;
   onUploadProgress?: (progress: UploadProgress) => void;
 };
@@ -84,7 +94,7 @@ type UploadOptions = {
 | `url`                | `string`                             | No       |                                                                                                                                                                                                                                     |
 | `multipart`          | `boolean`                            | No       |                                                                                                                                                                                                                                     |
 | `partSize`           | `number`                             | No       |                                                                                                                                                                                                                                     |
-| `concurrency`        | `number`                             | No       | Maximum number of concurrent part uploads for multipart uploads (default: `4`)                                                                                                                                                      |
+| `concurrency`        | `number`                             | No       | Maximum number of concurrent part uploads for multipart uploads                                                                                                                                                                     |
 | `onUploadProgress`   | `(progress: UploadProgress) => void` | No       |                                                                                                                                                                                                                                     |
 
 ### `UploadProgress`
@@ -249,9 +259,27 @@ type PutOptions = {
   allowOverwrite?: boolean;
   contentType?: string;
   contentDisposition?: "attachment" | "inline";
+  /**
+   * `Cache-Control` header stored with the object and returned on every read.
+   * Tigris honors it at the edge; when omitted, public buckets fall back to
+   * `public, max-age=3600` for recognised static asset types.
+   *
+   * @example 'public, max-age=31536000, immutable'
+   */
   cacheControl?: string;
   metadata?: Record<string, string>;
+  /**
+   * Lock the new version until `retention.retainUntil`, overriding the
+   * bucket's default retention. The bucket must have Object Lock enabled and
+   * the caller needs `s3:PutObjectRetention`. A `COMPLIANCE` retention cannot
+   * be shortened or removed by anyone.
+   */
   retention?: ObjectRetention;
+  /**
+   * Place a legal hold on the new version. It stays until turned off with
+   * `setObjectLegalHold`. The bucket must have Object Lock enabled and the
+   * caller needs `s3:PutObjectLegalHold`.
+   */
   legalHold?: boolean;
   multipart?: boolean;
   partSize?: number;
@@ -262,23 +290,23 @@ type PutOptions = {
 };
 ```
 
-| Property             | Type                       | Required | Description                                                                                                                                                                                                                                                    |
-| -------------------- | -------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `access`             | `'public' \| 'private'`    | No       |                                                                                                                                                                                                                                                                |
-| `addRandomSuffix`    | `boolean`                  | No       |                                                                                                                                                                                                                                                                |
-| `allowOverwrite`     | `boolean`                  | No       |                                                                                                                                                                                                                                                                |
-| `contentType`        | `string`                   | No       |                                                                                                                                                                                                                                                                |
-| `contentDisposition` | `'attachment' \| 'inline'` | No       |                                                                                                                                                                                                                                                                |
-| `cacheControl`       | `string`                   | No       | `Cache-Control` header stored with the object and returned on every read. Tigris honors it at the edge; when omitted, public buckets fall back to `public, max-age=3600` for recognised static asset types. (example: `'public, max-age=31536000, immutable'`) |
-| `metadata`           | `Record<string, string>`   | No       |                                                                                                                                                                                                                                                                |
-| `retention`          | `ObjectRetention`          | No       | Lock the new version until `retention.retainUntil`, overriding the bucket's default retention. The bucket must have Object Lock enabled and the caller needs `s3:PutObjectRetention`. A `COMPLIANCE` retention cannot be shortened or removed by anyone.       |
-| `legalHold`          | `boolean`                  | No       | Place a legal hold on the new version. It stays until turned off with `setObjectLegalHold`. The bucket must have Object Lock enabled and the caller needs `s3:PutObjectLegalHold`.                                                                             |
-| `multipart`          | `boolean`                  | No       |                                                                                                                                                                                                                                                                |
-| `partSize`           | `number`                   | No       |                                                                                                                                                                                                                                                                |
-| `queueSize`          | `number`                   | No       |                                                                                                                                                                                                                                                                |
-| `abortController`    | `AbortController`          | No       |                                                                                                                                                                                                                                                                |
-| `onUploadProgress`   | `PutOnUploadProgress`      | No       |                                                                                                                                                                                                                                                                |
-| `config`             | `TigrisStorageConfig`      | No       |                                                                                                                                                                                                                                                                |
+| Property             | Type                       | Required | Description                                                                                                                                                                                                                                              |
+| -------------------- | -------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `access`             | `'public' \| 'private'`    | No       |                                                                                                                                                                                                                                                          |
+| `addRandomSuffix`    | `boolean`                  | No       |                                                                                                                                                                                                                                                          |
+| `allowOverwrite`     | `boolean`                  | No       |                                                                                                                                                                                                                                                          |
+| `contentType`        | `string`                   | No       |                                                                                                                                                                                                                                                          |
+| `contentDisposition` | `'attachment' \| 'inline'` | No       |                                                                                                                                                                                                                                                          |
+| `cacheControl`       | `string`                   | No       | `Cache-Control` header stored with the object and returned on every read. Tigris honors it at the edge; when omitted, public buckets fall back to `public, max-age=3600` for recognised static asset types.                                              |
+| `metadata`           | `Record<string, string>`   | No       |                                                                                                                                                                                                                                                          |
+| `retention`          | `ObjectRetention`          | No       | Lock the new version until `retention.retainUntil`, overriding the bucket's default retention. The bucket must have Object Lock enabled and the caller needs `s3:PutObjectRetention`. A `COMPLIANCE` retention cannot be shortened or removed by anyone. |
+| `legalHold`          | `boolean`                  | No       | Place a legal hold on the new version. It stays until turned off with `setObjectLegalHold`. The bucket must have Object Lock enabled and the caller needs `s3:PutObjectLegalHold`.                                                                       |
+| `multipart`          | `boolean`                  | No       |                                                                                                                                                                                                                                                          |
+| `partSize`           | `number`                   | No       |                                                                                                                                                                                                                                                          |
+| `queueSize`          | `number`                   | No       |                                                                                                                                                                                                                                                          |
+| `abortController`    | `AbortController`          | No       |                                                                                                                                                                                                                                                          |
+| `onUploadProgress`   | `PutOnUploadProgress`      | No       |                                                                                                                                                                                                                                                          |
+| `config`             | `TigrisStorageConfig`      | No       |                                                                                                                                                                                                                                                          |
 
 ### `PutResponse`
 
@@ -293,6 +321,7 @@ type PutResponse = {
   path: string;
   size: number;
   url: string;
+  /** Version id of the new version, on a bucket that keeps versions. */
   versionId?: string;
 };
 ```
@@ -332,7 +361,20 @@ type GetOptions = {
   contentDisposition?: "attachment" | "inline";
   contentType?: string;
   encoding?: string;
+  /**
+   * When true, `get` returns `{ body, metadata }` instead of the bare
+   * body, surfacing the object's etag, content metadata, user metadata,
+   * and (when `range` is used) `Content-Range` — all read from the same
+   * S3 response, no extra round-trip.
+   */
   includeMetadata?: boolean;
+  /**
+   * Byte range to read. Both bounds are inclusive and 0-based, matching
+   * the HTTP `Range: bytes=…` semantics. Omit `end` to read from `start`
+   * to the end of the object. A range that falls entirely outside the
+   * object returns an error (HTTP 416). The returned body is the partial
+   * content only.
+   */
   range?: {
     start: number;
     end?: number;
@@ -388,8 +430,17 @@ type HeadResponse = {
   path: string;
   size: number;
   url: string;
+  /** Version id of the version read, on a bucket that keeps versions. */
   versionId?: string;
+  /**
+   * The version's Object Lock retention. Only returned to callers with
+   * `s3:GetObjectRetention`, and only when the version has one.
+   */
   retention?: ObjectRetention;
+  /**
+   * Whether the version has a legal hold. Only returned to callers with
+   * `s3:GetObjectLegalHold` on an Object Lock bucket.
+   */
   legalHold?: boolean;
 };
 ```
@@ -419,7 +470,30 @@ type ListOptions = {
   paginationToken?: string;
   snapshotVersion?: string;
   source?: "tigris" | "shadow";
+  /**
+   * List the bucket's soft-deleted objects instead of its live ones. This is a
+   * separate view, not an addition: the response contains only recoverable
+   * deleted objects, and live objects are left out entirely.
+   *
+   * Requires soft delete to be enabled on the bucket
+   * (`updateBucket(name, { softDelete })`). On a snapshot bucket, note that a
+   * plain delete records a delete marker rather than soft-deleting, so those
+   * objects appear in `listVersions()` and not here; deleting one specific
+   * version does soft-delete that version. To act on an entry here, look up
+   * its recoverable versions with `listVersions({ deleted: true })`, then pass
+   * a `versionId` to `restoreDeletedObject` or `purgeDeletedObject`.
+   */
   deleted?: boolean;
+  /**
+   * Return each object's user metadata (the `metadata` passed to `put`) as
+   * `metadata` on every item, saving a `head` call per object.
+   *
+   * Where this returns objects depends on the bucket. User metadata is stored
+   * only in the regions that hold the bucket's data, so a request served from
+   * outside the bucket's location returns an **empty listing** — unless the
+   * bucket was created with `enableGlobalUserMetadata`, which replicates the
+   * metadata to every region.
+   */
   includeMetadata?: boolean;
   config?: TigrisStorageConfig;
 };
@@ -446,6 +520,11 @@ type ListItem = {
   size: number;
   lastModified: Date;
   etag: string;
+  /**
+   * The object's user metadata, keyed without the `x-amz-meta-` prefix. Only
+   * set when the listing was requested with `includeMetadata: true`; an object
+   * with no user metadata gets an empty object.
+   */
   metadata?: Record<string, string>;
 };
 ```
@@ -483,6 +562,12 @@ type ListResponse = {
 type RemoveOptions = {
   config?: TigrisStorageConfig;
   versionId?: string;
+  /**
+   * Delete a version under `GOVERNANCE` retention before its date. Requires
+   * `s3:BypassGovernanceRetention` — a caller without it is refused rather
+   * than falling back to an ordinary delete. It cannot lift a legal hold or a
+   * `COMPLIANCE` retention.
+   */
   bypassGovernance?: boolean;
 };
 ```
@@ -540,8 +625,31 @@ function getPresignedUrl(
 
 ```ts
 type GetPresignedUrlOptions = {
+  /**
+   * The access key ID to use for the presigned URL.
+   * If not provided, the access key ID from the config will be used.
+   */
   accessKeyId?: string;
+  /**
+   * The expiration time of the presigned URL in seconds.
+   * Default is 3600 seconds (1 hour).
+   */
   expiresIn?: number;
+  /**
+   * Snapshot version to read from. When set, the presigned URL is
+   * pinned to the object version that was current at the time of the
+   * snapshot.
+   *
+   * The gateway's presign endpoint accepts a literal object versionId
+   * (not a snapshot version), so this function resolves the snapshot
+   * to the correct versionId client-side: lists the key's versions
+   * (and delete markers) and selects the newest entry with
+   * `versionId <= snapshotVersion`.
+   *
+   * Only valid with `operation: 'get'`. Returns an error if the object
+   * did not exist at the snapshot time (either never written, or
+   * deleted before the snapshot).
+   */
   snapshotVersion?: string;
   config?: TigrisStorageConfig;
 } & MethodOrOperation;
@@ -655,8 +763,34 @@ type CreateBucketOptions = {
   locations?: BucketLocations;
   enableDirectoryListing?: boolean;
   allowObjectAcl?: boolean;
+  /**
+   * Replicate objects' user metadata (the `metadata` passed to `put`, stored
+   * as `x-amz-meta-*`) to every region instead of only the regions that hold
+   * the bucket's data. With it, `list({ includeMetadata: true })` returns
+   * complete results from any region; without it, that listing is empty
+   * outside the bucket's location.
+   *
+   * Fixed at creation — it cannot be turned on or off later — and it does not
+   * apply to forks. The metadata is stored in every region, so large values
+   * slow down every listing of the bucket.
+   */
   enableGlobalUserMetadata?: boolean;
+  /**
+   * Keep deleted objects recoverable for `retentionDays` (7–90). Same shape as
+   * the `softDelete` option of `updateBucket`, and set as part of the create
+   * request itself.
+   *
+   * It still takes a few seconds to reach the data plane — an object deleted
+   * immediately after `createBucket` returns is deleted for good.
+   */
   softDelete?: BucketSoftDelete;
+  /**
+   * Create the bucket with Object Lock, so object versions can be protected
+   * by a retention or legal hold. Tigris turns on snapshots for the bucket
+   * too. Once enabled, Object Lock cannot be disabled, and it cannot be used
+   * with `sourceBucketName` (a fork). Set a default retention afterwards with
+   * `setBucketDefaultRetention`.
+   */
   enableObjectLock?: boolean;
   config?: Omit<TigrisStorageConfig, "bucket">;
 };
@@ -713,6 +847,17 @@ type GetBucketInfoOptions = {
 
 ```ts
 type BucketInfoResponse = {
+  /**
+   * @deprecated Use `locations` instead — it carries the same data with
+   * a structured `BucketLocations` shape that distinguishes `global` /
+   * `multi` / `single` / `dual`. `regions` will be removed in the next
+   * major version.
+   *
+   * Note: for region codes the SDK does not recognize, `regions` passes
+   * the raw value through (e.g. `['mars']`) while `locations` falls back
+   * defensively to `{ type: 'global' }`. The two fields can therefore
+   * disagree when the gateway returns a region code newer than the SDK.
+   */
   regions: string[];
   locations: BucketLocations;
   isSnapshotEnabled: boolean;
@@ -774,8 +919,11 @@ type ListBucketsOptions = {
   config?: TigrisStorageConfig;
   paginationToken?: string;
   limit?: number;
+  /** Only soft-deleted buckets. */
   deleted?: boolean;
+  /** Only buckets that are forks of another bucket. */
   forksOnly?: boolean;
+  /** Only buckets owned by this user, by username (an email address). */
   owner?: string;
 };
 ```
@@ -867,6 +1015,9 @@ type UpdateBucketOptions = {
   customDomain?: string;
   enableAdditionalHeaders?: boolean;
   softDelete?: BucketSoftDelete;
+  /**
+   * @deprecated Use `softDelete` instead.
+   */
   enableDeleteProtection?: boolean;
   config?: Omit<TigrisStorageConfig, "bucket">;
 };
@@ -922,7 +1073,14 @@ Who a bucket is shared with, as returned by `getBucketInfo`.
 `organization` is absent unless the bucket is shared org-wide.
 
 ```ts
+/**
+ * Who a bucket is shared with, as returned by `getBucketInfo`.
+ *
+ * `team` and `user` are always present — empty when nothing is shared that
+ * way. `organization` is absent unless the bucket is shared org-wide.
+ */
 type BucketShares = {
+  /** Access for everyone in the organization. */
   organization?: OrganizationShare;
   team: TeamShare[];
   user: UserShare[];
@@ -1112,6 +1270,12 @@ key prefix via `filter.prefix`. At least one of transition or expiration must be
 present.
 
 ```ts
+/**
+ * A bucket lifecycle rule. A rule can have at most one transition
+ * (top-level `storageClass` + `days`/`date`) and/or one `expiration`,
+ * optionally scoped to a key prefix via `filter.prefix`. At least one
+ * of transition or expiration must be present.
+ */
 type BucketLifecycleRule = {
   id?: string;
   enabled?: boolean;
@@ -1142,6 +1306,13 @@ code should configure expirations via `BucketLifecycleRule.expiration` on
 major version.
 
 ```ts
+/**
+ * Bucket-wide TTL configuration. Kept for back-compat with `setBucketTtl`,
+ * which manages a lifecycle rule with only `expiration` (no transition,
+ * no filter). New code should configure expirations via
+ * `BucketLifecycleRule.expiration` on `setBucketLifecycle` instead. This
+ * shape is expected to be removed in the next major version.
+ */
 type BucketTtl = {
   id?: string;
   enabled?: boolean;
@@ -1168,6 +1339,13 @@ type BucketMigration = {
   name?: string;
   endpoint?: string;
   writeThrough?: boolean;
+  /**
+   * Object keys that are never copied into Tigris, on write or on a read
+   * miss. Writes still go to the source bucket. Each pattern matches the
+   * whole key, and `*` matches any characters, including `/`: `tmp/*`,
+   * `*.tmp`, `manifest.json`. Up to 32 patterns of up to 512 bytes each;
+   * a pattern made only of `*` and `/` is rejected.
+   */
   skipPatterns?: string[];
 };
 ```
@@ -1322,6 +1500,10 @@ A bucket's soft delete setting. When enabled, deleted objects stay recoverable
 for `retentionDays` (7–90) before they are destroyed.
 
 ```ts
+/**
+ * A bucket's soft delete setting. When enabled, deleted objects stay
+ * recoverable for `retentionDays` (7–90) before they are destroyed.
+ */
 type BucketSoftDelete =
   | {
       enabled: true;
@@ -1340,7 +1522,17 @@ type ListVersionsOptions = {
   prefix?: string;
   limit?: number;
   keyMarker?: string;
+  /**
+   * Pagination position within a key's versions. S3 ignores this when
+   * `keyMarker` is not also set, so passing it alone returns an error.
+   */
   versionIdMarker?: string;
+  /**
+   * List the recoverable versions of the bucket's soft-deleted objects instead
+   * of its live ones. Use this to pick the `versionId` to hand to
+   * `restoreDeletedObject` or `purgeDeletedObject`; discover which keys are
+   * deleted in the first place with `list({ deleted: true })`.
+   */
   deleted?: boolean;
   config?: TigrisStorageConfig;
 };
@@ -1633,6 +1825,14 @@ How a version's retention can be lifted before its date.
   support. The retention can only be extended.
 
 ```ts
+/**
+ * How a version's retention can be lifted before its date.
+ *
+ * - `GOVERNANCE`: callers with `s3:BypassGovernanceRetention` can delete the
+ *   version or shorten the retention early.
+ * - `COMPLIANCE`: nobody can — not the bucket owner, not an admin, not Tigris
+ *   support. The retention can only be extended.
+ */
 type ObjectLockMode = "GOVERNANCE" | "COMPLIANCE";
 ```
 
@@ -1641,6 +1841,7 @@ type ObjectLockMode = "GOVERNANCE" | "COMPLIANCE";
 Keeps one object version until `retainUntil`.
 
 ```ts
+/** Keeps one object version until `retainUntil`. */
 type ObjectRetention = {
   mode: ObjectLockMode;
   retainUntil: Date;
@@ -1672,6 +1873,10 @@ Retention applied to every new version written to the bucket, unless the write
 names its own. Exactly one of `days` or `years`.
 
 ```ts
+/**
+ * Retention applied to every new version written to the bucket, unless the
+ * write names its own. Exactly one of `days` or `years`.
+ */
 type BucketObjectLockDefaultRetention =
   | {
       mode: ObjectLockMode;
@@ -1720,6 +1925,7 @@ type EnableBucketObjectLockOptions = {
 ```ts
 type EnableBucketObjectLockResponse = {
   bucket: string;
+  /** `true` when the bucket already had Object Lock and nothing was sent. */
   alreadyEnabled: boolean;
 };
 ```
@@ -1746,6 +1952,7 @@ type SetBucketDefaultRetentionOptions = {
 ```ts
 type SetBucketDefaultRetentionResponse = {
   bucket: string;
+  /** The default now in effect, or `undefined` once removed. */
   defaultRetention?: BucketObjectLockDefaultRetention;
 };
 ```
@@ -1759,6 +1966,7 @@ type SetBucketDefaultRetentionResponse = {
 
 ```ts
 type GetObjectRetentionOptions = {
+  /** Read a specific version instead of the current one. */
   versionId?: string;
   config?: TigrisStorageConfig;
 };
@@ -1773,7 +1981,14 @@ type GetObjectRetentionOptions = {
 
 ```ts
 type SetObjectRetentionOptions = {
+  /** Set the retention of a specific version instead of the current one. */
   versionId?: string;
+  /**
+   * Send `x-amz-bypass-governance-retention: true`, which is needed to
+   * shorten a `GOVERNANCE` retention or change its mode. Requires
+   * `s3:BypassGovernanceRetention`; a caller without it is refused. Has no
+   * effect on `COMPLIANCE` retention.
+   */
   bypassGovernance?: boolean;
   config?: TigrisStorageConfig;
 };
@@ -1805,6 +2020,7 @@ type SetObjectRetentionResponse = {
 
 ```ts
 type GetObjectLegalHoldOptions = {
+  /** Read a specific version instead of the current one. */
   versionId?: string;
   config?: TigrisStorageConfig;
 };
@@ -1819,6 +2035,7 @@ type GetObjectLegalHoldOptions = {
 
 ```ts
 type SetObjectLegalHoldOptions = {
+  /** Set the hold on a specific version instead of the current one. */
   versionId?: string;
   config?: TigrisStorageConfig;
 };
@@ -2029,6 +2246,10 @@ type GetPartsPresignedUrlsResponse = Array<{
 
 ```ts
 type CompleteMultipartUploadOptions = {
+  /**
+   * When `false`, the upload only completes if no object exists at `path`
+   * (sent as `If-None-Match: *`). Default is `true`.
+   */
   allowOverwrite?: boolean;
   config?: TigrisStorageConfig;
 };
@@ -2075,12 +2296,14 @@ function handleClientUpload(
 interface ClientUploadRequest {
   action: UploadAction;
   name: string;
+  /** @deprecated This property is no longer used by the server handler. Will be removed in the next major version. */
   contentType?: string;
   uploadId?: string;
   parts?: number[];
   partIds?: Array<{
     [key: number]: string;
   }>;
+  /** Sent by the client as `false` to complete the upload only if no object exists at `name`. */
   allowOverwrite?: boolean;
 }
 ```

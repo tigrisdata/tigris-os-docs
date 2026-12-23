@@ -74,18 +74,18 @@ type UploadOptions = {
 };
 ```
 
-| Property             | Type                                    | Required | Description                                                                                                                                                                                                                         |
-| -------------------- | --------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `access`             | `'public' \| 'private'`                 | No       |                                                                                                                                                                                                                                     |
-| `addRandomSuffix`    | `boolean`                               | No       |                                                                                                                                                                                                                                     |
-| `allowOverwrite`     | `boolean`                               | No       | When `false`, the upload fails with `File already exists` instead of replacing an existing object (sent as `If-None-Match: *`). Multipart uploads need a server whose `handleClientUpload` supports this option. Default is `true`. |
-| `contentType`        | `string`                                | No       |                                                                                                                                                                                                                                     |
-| `contentDisposition` | `'attachment' \| 'inline'`              | No       |                                                                                                                                                                                                                                     |
-| `url`                | `string`                                | No       |                                                                                                                                                                                                                                     |
-| `multipart`          | `boolean`                               | No       |                                                                                                                                                                                                                                     |
-| `partSize`           | `number`                                | No       |                                                                                                                                                                                                                                     |
-| `concurrency`        | `number`                                | No       | Maximum number of concurrent part uploads for multipart uploads (default: `4`)                                                                                                                                                      |
-| `onUploadProgress`   | `(progress: UploadProgress) =&gt; void` | No       |                                                                                                                                                                                                                                     |
+| Property             | Type                                 | Required | Description                                                                                                                                                                                                                         |
+| -------------------- | ------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `access`             | `'public' \| 'private'`              | No       |                                                                                                                                                                                                                                     |
+| `addRandomSuffix`    | `boolean`                            | No       |                                                                                                                                                                                                                                     |
+| `allowOverwrite`     | `boolean`                            | No       | When `false`, the upload fails with `File already exists` instead of replacing an existing object (sent as `If-None-Match: *`). Multipart uploads need a server whose `handleClientUpload` supports this option. Default is `true`. |
+| `contentType`        | `string`                             | No       |                                                                                                                                                                                                                                     |
+| `contentDisposition` | `'attachment' \| 'inline'`           | No       |                                                                                                                                                                                                                                     |
+| `url`                | `string`                             | No       |                                                                                                                                                                                                                                     |
+| `multipart`          | `boolean`                            | No       |                                                                                                                                                                                                                                     |
+| `partSize`           | `number`                             | No       |                                                                                                                                                                                                                                     |
+| `concurrency`        | `number`                             | No       | Maximum number of concurrent part uploads for multipart uploads (default: `4`)                                                                                                                                                      |
+| `onUploadProgress`   | `(progress: UploadProgress) => void` | No       |                                                                                                                                                                                                                                     |
 
 ### `UploadProgress`
 
@@ -262,23 +262,23 @@ type PutOptions = {
 };
 ```
 
-| Property             | Type                           | Required | Description                                                                                                                                                                                                                                                    |
-| -------------------- | ------------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `access`             | `'public' \| 'private'`        | No       |                                                                                                                                                                                                                                                                |
-| `addRandomSuffix`    | `boolean`                      | No       |                                                                                                                                                                                                                                                                |
-| `allowOverwrite`     | `boolean`                      | No       |                                                                                                                                                                                                                                                                |
-| `contentType`        | `string`                       | No       |                                                                                                                                                                                                                                                                |
-| `contentDisposition` | `'attachment' \| 'inline'`     | No       |                                                                                                                                                                                                                                                                |
-| `cacheControl`       | `string`                       | No       | `Cache-Control` header stored with the object and returned on every read. Tigris honors it at the edge; when omitted, public buckets fall back to `public, max-age=3600` for recognised static asset types. (example: `'public, max-age=31536000, immutable'`) |
-| `metadata`           | `Record&lt;string, string&gt;` | No       |                                                                                                                                                                                                                                                                |
-| `retention`          | `ObjectRetention`              | No       | Lock the new version until `retention.retainUntil`, overriding the bucket's default retention. The bucket must have Object Lock enabled and the caller needs `s3:PutObjectRetention`. A `COMPLIANCE` retention cannot be shortened or removed by anyone.       |
-| `legalHold`          | `boolean`                      | No       | Place a legal hold on the new version. It stays until turned off with `setObjectLegalHold`. The bucket must have Object Lock enabled and the caller needs `s3:PutObjectLegalHold`.                                                                             |
-| `multipart`          | `boolean`                      | No       |                                                                                                                                                                                                                                                                |
-| `partSize`           | `number`                       | No       |                                                                                                                                                                                                                                                                |
-| `queueSize`          | `number`                       | No       |                                                                                                                                                                                                                                                                |
-| `abortController`    | `AbortController`              | No       |                                                                                                                                                                                                                                                                |
-| `onUploadProgress`   | `PutOnUploadProgress`          | No       |                                                                                                                                                                                                                                                                |
-| `config`             | `TigrisStorageConfig`          | No       |                                                                                                                                                                                                                                                                |
+| Property             | Type                       | Required | Description                                                                                                                                                                                                                                                    |
+| -------------------- | -------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `access`             | `'public' \| 'private'`    | No       |                                                                                                                                                                                                                                                                |
+| `addRandomSuffix`    | `boolean`                  | No       |                                                                                                                                                                                                                                                                |
+| `allowOverwrite`     | `boolean`                  | No       |                                                                                                                                                                                                                                                                |
+| `contentType`        | `string`                   | No       |                                                                                                                                                                                                                                                                |
+| `contentDisposition` | `'attachment' \| 'inline'` | No       |                                                                                                                                                                                                                                                                |
+| `cacheControl`       | `string`                   | No       | `Cache-Control` header stored with the object and returned on every read. Tigris honors it at the edge; when omitted, public buckets fall back to `public, max-age=3600` for recognised static asset types. (example: `'public, max-age=31536000, immutable'`) |
+| `metadata`           | `Record<string, string>`   | No       |                                                                                                                                                                                                                                                                |
+| `retention`          | `ObjectRetention`          | No       | Lock the new version until `retention.retainUntil`, overriding the bucket's default retention. The bucket must have Object Lock enabled and the caller needs `s3:PutObjectRetention`. A `COMPLIANCE` retention cannot be shortened or removed by anyone.       |
+| `legalHold`          | `boolean`                  | No       | Place a legal hold on the new version. It stays until turned off with `setObjectLegalHold`. The bucket must have Object Lock enabled and the caller needs `s3:PutObjectLegalHold`.                                                                             |
+| `multipart`          | `boolean`                  | No       |                                                                                                                                                                                                                                                                |
+| `partSize`           | `number`                   | No       |                                                                                                                                                                                                                                                                |
+| `queueSize`          | `number`                   | No       |                                                                                                                                                                                                                                                                |
+| `abortController`    | `AbortController`          | No       |                                                                                                                                                                                                                                                                |
+| `onUploadProgress`   | `PutOnUploadProgress`      | No       |                                                                                                                                                                                                                                                                |
+| `config`             | `TigrisStorageConfig`      | No       |                                                                                                                                                                                                                                                                |
 
 ### `PutResponse`
 
@@ -297,18 +297,18 @@ type PutResponse = {
 };
 ```
 
-| Property             | Type                                        | Required | Description                                                     |
-| -------------------- | ------------------------------------------- | -------- | --------------------------------------------------------------- |
-| `cacheControl`       | `string \| undefined`                       | Yes      |                                                                 |
-| `contentDisposition` | `string \| undefined`                       | Yes      |                                                                 |
-| `contentType`        | `string \| undefined`                       | Yes      |                                                                 |
-| `etag`               | `string`                                    | Yes      |                                                                 |
-| `metadata`           | `Record&lt;string, string&gt; \| undefined` | Yes      |                                                                 |
-| `modified`           | `Date`                                      | Yes      |                                                                 |
-| `path`               | `string`                                    | Yes      |                                                                 |
-| `size`               | `number`                                    | Yes      |                                                                 |
-| `url`                | `string`                                    | Yes      |                                                                 |
-| `versionId`          | `string`                                    | No       | Version id of the new version, on a bucket that keeps versions. |
+| Property             | Type                                  | Required | Description                                                     |
+| -------------------- | ------------------------------------- | -------- | --------------------------------------------------------------- |
+| `cacheControl`       | `string \| undefined`                 | Yes      |                                                                 |
+| `contentDisposition` | `string \| undefined`                 | Yes      |                                                                 |
+| `contentType`        | `string \| undefined`                 | Yes      |                                                                 |
+| `etag`               | `string`                              | Yes      |                                                                 |
+| `metadata`           | `Record<string, string> \| undefined` | Yes      |                                                                 |
+| `modified`           | `Date`                                | Yes      |                                                                 |
+| `path`               | `string`                              | Yes      |                                                                 |
+| `size`               | `number`                              | Yes      |                                                                 |
+| `url`                | `string`                              | Yes      |                                                                 |
+| `versionId`          | `string`                              | No       | Version id of the new version, on a bucket that keeps versions. |
 
 ### `PutOnUploadProgress`
 
@@ -342,16 +342,16 @@ type GetOptions = {
 };
 ```
 
-| Property             | Type                                 | Required | Description                                                                                                                                                                                                                                                                                   |
-| -------------------- | ------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `config`             | `TigrisStorageConfig`                | No       |                                                                                                                                                                                                                                                                                               |
-| `contentDisposition` | `'attachment' \| 'inline'`           | No       |                                                                                                                                                                                                                                                                                               |
-| `contentType`        | `string`                             | No       |                                                                                                                                                                                                                                                                                               |
-| `encoding`           | `string`                             | No       |                                                                                                                                                                                                                                                                                               |
-| `includeMetadata`    | `boolean`                            | No       | When true, `get` returns `{ body, metadata }` instead of the bare body, surfacing the object's etag, content metadata, user metadata, and (when `range` is used) `Content-Range` — all read from the same S3 response, no extra round-trip.                                                   |
-| `range`              | `\{ start: number; end?: number; \}` | No       | Byte range to read. Both bounds are inclusive and 0-based, matching the HTTP `Range: bytes=…` semantics. Omit `end` to read from `start` to the end of the object. A range that falls entirely outside the object returns an error (HTTP 416). The returned body is the partial content only. |
-| `snapshotVersion`    | `string`                             | No       |                                                                                                                                                                                                                                                                                               |
-| `versionId`          | `string`                             | No       |                                                                                                                                                                                                                                                                                               |
+| Property             | Type                               | Required | Description                                                                                                                                                                                                                                                                                   |
+| -------------------- | ---------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config`             | `TigrisStorageConfig`              | No       |                                                                                                                                                                                                                                                                                               |
+| `contentDisposition` | `'attachment' \| 'inline'`         | No       |                                                                                                                                                                                                                                                                                               |
+| `contentType`        | `string`                           | No       |                                                                                                                                                                                                                                                                                               |
+| `encoding`           | `string`                           | No       |                                                                                                                                                                                                                                                                                               |
+| `includeMetadata`    | `boolean`                          | No       | When true, `get` returns `{ body, metadata }` instead of the bare body, surfacing the object's etag, content metadata, user metadata, and (when `range` is used) `Content-Range` — all read from the same S3 response, no extra round-trip.                                                   |
+| `range`              | `{ start: number; end?: number; }` | No       | Byte range to read. Both bounds are inclusive and 0-based, matching the HTTP `Range: bytes=…` semantics. Omit `end` to read from `start` to the end of the object. A range that falls entirely outside the object returns an error (HTTP 416). The returned body is the partial content only. |
+| `snapshotVersion`    | `string`                           | No       |                                                                                                                                                                                                                                                                                               |
+| `versionId`          | `string`                           | No       |                                                                                                                                                                                                                                                                                               |
 
 ### `GetResponse`
 
@@ -394,20 +394,20 @@ type HeadResponse = {
 };
 ```
 
-| Property             | Type                           | Required | Description                                                                                                                    |
-| -------------------- | ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `cacheControl`       | `string`                       | Yes      |                                                                                                                                |
-| `contentDisposition` | `string`                       | Yes      |                                                                                                                                |
-| `contentType`        | `string`                       | Yes      |                                                                                                                                |
-| `etag`               | `string`                       | Yes      |                                                                                                                                |
-| `metadata`           | `Record&lt;string, string&gt;` | Yes      |                                                                                                                                |
-| `modified`           | `Date`                         | Yes      |                                                                                                                                |
-| `path`               | `string`                       | Yes      |                                                                                                                                |
-| `size`               | `number`                       | Yes      |                                                                                                                                |
-| `url`                | `string`                       | Yes      |                                                                                                                                |
-| `versionId`          | `string`                       | No       | Version id of the version read, on a bucket that keeps versions.                                                               |
-| `retention`          | `ObjectRetention`              | No       | The version's Object Lock retention. Only returned to callers with `s3:GetObjectRetention`, and only when the version has one. |
-| `legalHold`          | `boolean`                      | No       | Whether the version has a legal hold. Only returned to callers with `s3:GetObjectLegalHold` on an Object Lock bucket.          |
+| Property             | Type                     | Required | Description                                                                                                                    |
+| -------------------- | ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `cacheControl`       | `string`                 | Yes      |                                                                                                                                |
+| `contentDisposition` | `string`                 | Yes      |                                                                                                                                |
+| `contentType`        | `string`                 | Yes      |                                                                                                                                |
+| `etag`               | `string`                 | Yes      |                                                                                                                                |
+| `metadata`           | `Record<string, string>` | Yes      |                                                                                                                                |
+| `modified`           | `Date`                   | Yes      |                                                                                                                                |
+| `path`               | `string`                 | Yes      |                                                                                                                                |
+| `size`               | `number`                 | Yes      |                                                                                                                                |
+| `url`                | `string`                 | Yes      |                                                                                                                                |
+| `versionId`          | `string`                 | No       | Version id of the version read, on a bucket that keeps versions.                                                               |
+| `retention`          | `ObjectRetention`        | No       | The version's Object Lock retention. Only returned to callers with `s3:GetObjectRetention`, and only when the version has one. |
+| `legalHold`          | `boolean`                | No       | Whether the version has a legal hold. Only returned to callers with `s3:GetObjectLegalHold` on an Object Lock bucket.          |
 
 ### `ListOptions`
 
@@ -450,14 +450,14 @@ type ListItem = {
 };
 ```
 
-| Property       | Type                           | Required | Description                                                                                                                                                                                     |
-| -------------- | ------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`           | `string`                       | Yes      |                                                                                                                                                                                                 |
-| `name`         | `string`                       | Yes      |                                                                                                                                                                                                 |
-| `size`         | `number`                       | Yes      |                                                                                                                                                                                                 |
-| `lastModified` | `Date`                         | Yes      |                                                                                                                                                                                                 |
-| `etag`         | `string`                       | Yes      |                                                                                                                                                                                                 |
-| `metadata`     | `Record&lt;string, string&gt;` | No       | The object's user metadata, keyed without the `x-amz-meta-` prefix. Only set when the listing was requested with `includeMetadata: true`; an object with no user metadata gets an empty object. |
+| Property       | Type                     | Required | Description                                                                                                                                                                                     |
+| -------------- | ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`           | `string`                 | Yes      |                                                                                                                                                                                                 |
+| `name`         | `string`                 | Yes      |                                                                                                                                                                                                 |
+| `size`         | `number`                 | Yes      |                                                                                                                                                                                                 |
+| `lastModified` | `Date`                   | Yes      |                                                                                                                                                                                                 |
+| `etag`         | `string`                 | Yes      |                                                                                                                                                                                                 |
+| `metadata`     | `Record<string, string>` | No       | The object's user metadata, keyed without the `x-amz-meta-` prefix. Only set when the listing was requested with `includeMetadata: true`; an object with no user metadata gets an empty object. |
 
 ### `ListResponse`
 
@@ -662,20 +662,20 @@ type CreateBucketOptions = {
 };
 ```
 
-| Property                   | Type                                        | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| -------------------------- | ------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enableSnapshot`           | `boolean`                                   | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `sourceBucketName`         | `string`                                    | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `sourceBucketSnapshot`     | `string`                                    | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `access`                   | `'public' \| 'private'`                     | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `defaultTier`              | `StorageClass`                              | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `locations`                | `BucketLocations`                           | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `enableDirectoryListing`   | `boolean`                                   | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `allowObjectAcl`           | `boolean`                                   | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `enableGlobalUserMetadata` | `boolean`                                   | No       | Replicate objects' user metadata (the `metadata` passed to `put`, stored as `x-amz-meta-*`) to every region instead of only the regions that hold the bucket's data. With it, `list({ includeMetadata: true })` returns complete results from any region; without it, that listing is empty outside the bucket's location. Fixed at creation — it cannot be turned on or off later — and it does not apply to forks. The metadata is stored in every region, so large values slow down every listing of the bucket. |
-| `softDelete`               | `BucketSoftDelete`                          | No       | Keep deleted objects recoverable for `retentionDays` (7–90). Same shape as the `softDelete` option of `updateBucket`, and set as part of the create request itself. It still takes a few seconds to reach the data plane — an object deleted immediately after `createBucket` returns is deleted for good.                                                                                                                                                                                                          |
-| `enableObjectLock`         | `boolean`                                   | No       | Create the bucket with Object Lock, so object versions can be protected by a retention or legal hold. Tigris turns on snapshots for the bucket too. Once enabled, Object Lock cannot be disabled, and it cannot be used with `sourceBucketName` (a fork). Set a default retention afterwards with `setBucketDefaultRetention`.                                                                                                                                                                                      |
-| `config`                   | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Property                   | Type                                  | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------- | ------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enableSnapshot`           | `boolean`                             | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `sourceBucketName`         | `string`                              | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `sourceBucketSnapshot`     | `string`                              | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `access`                   | `'public' \| 'private'`               | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `defaultTier`              | `StorageClass`                        | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `locations`                | `BucketLocations`                     | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `enableDirectoryListing`   | `boolean`                             | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `allowObjectAcl`           | `boolean`                             | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `enableGlobalUserMetadata` | `boolean`                             | No       | Replicate objects' user metadata (the `metadata` passed to `put`, stored as `x-amz-meta-*`) to every region instead of only the regions that hold the bucket's data. With it, `list({ includeMetadata: true })` returns complete results from any region; without it, that listing is empty outside the bucket's location. Fixed at creation — it cannot be turned on or off later — and it does not apply to forks. The metadata is stored in every region, so large values slow down every listing of the bucket. |
+| `softDelete`               | `BucketSoftDelete`                    | No       | Keep deleted objects recoverable for `retentionDays` (7–90). Same shape as the `softDelete` option of `updateBucket`, and set as part of the create request itself. It still takes a few seconds to reach the data plane — an object deleted immediately after `createBucket` returns is deleted for good.                                                                                                                                                                                                          |
+| `enableObjectLock`         | `boolean`                             | No       | Create the bucket with Object Lock, so object versions can be protected by a retention or legal hold. Tigris turns on snapshots for the bucket too. Once enabled, Object Lock cannot be disabled, and it cannot be used with `sourceBucketName` (a fork). Set a default retention afterwards with `setBucketDefaultRetention`.                                                                                                                                                                                      |
+| `config`                   | `Omit<TigrisStorageConfig, 'bucket'>` | No       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 ### `CreateBucketResponse`
 
@@ -758,14 +758,14 @@ type BucketInfoResponse = {
 };
 ```
 
-| Property            | Type                                                                                                                                                                                                                                                                                                                                                                                                                                   | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `regions`           | `string[]`                                                                                                                                                                                                                                                                                                                                                                                                                             | Yes      | **Deprecated.** Use `locations` instead — it carries the same data with a structured `BucketLocations` shape that distinguishes `global` / `multi` / `single` / `dual`. `regions` will be removed in the next major version. Note: for region codes the SDK does not recognize, `regions` passes the raw value through (e.g. `['mars']`) while `locations` falls back defensively to `{ type: 'global' }`. The two fields can therefore disagree when the gateway returns a region code newer than the SDK. |
-| `locations`         | `BucketLocations`                                                                                                                                                                                                                                                                                                                                                                                                                      | Yes      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `isSnapshotEnabled` | `boolean`                                                                                                                                                                                                                                                                                                                                                                                                                              | Yes      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `forkInfo`          | `\{ hasChildren: boolean; parents: Array&lt;\{ bucketName: string; forkCreatedAt: Date; snapshot: string; snapshotCreatedAt: Date; \}&gt;; \} \| undefined`                                                                                                                                                                                                                                                                            | Yes      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `settings`          | `\{ allowObjectAcl: boolean; defaultTier: StorageClass; lifecycleRules?: BucketLifecycleRule[]; dataMigration?: Omit&lt;BucketMigration, 'enabled'&gt;; ttlConfig?: BucketTtl; customDomain?: string; softDelete: BucketSoftDelete; deleteProtection: boolean; corsRules: BucketCorsRule[]; additionalHeaders?: GetBucketInfoApiResponseBody['additional_http_headers']; notifications?: BucketNotification; shares: BucketShares; \}` | Yes      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `sizeInfo`          | `\{ numberOfObjects: number \| undefined; size: number \| undefined; numberOfObjectsAllVersions: number \| undefined; \}`                                                                                                                                                                                                                                                                                                              | Yes      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Property            | Type                                                                                                                                                                                                                                                                                                                                                                                                                           | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `regions`           | `string[]`                                                                                                                                                                                                                                                                                                                                                                                                                     | Yes      | **Deprecated.** Use `locations` instead — it carries the same data with a structured `BucketLocations` shape that distinguishes `global` / `multi` / `single` / `dual`. `regions` will be removed in the next major version. Note: for region codes the SDK does not recognize, `regions` passes the raw value through (e.g. `['mars']`) while `locations` falls back defensively to `{ type: 'global' }`. The two fields can therefore disagree when the gateway returns a region code newer than the SDK. |
+| `locations`         | `BucketLocations`                                                                                                                                                                                                                                                                                                                                                                                                              | Yes      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `isSnapshotEnabled` | `boolean`                                                                                                                                                                                                                                                                                                                                                                                                                      | Yes      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `forkInfo`          | `{ hasChildren: boolean; parents: Array<{ bucketName: string; forkCreatedAt: Date; snapshot: string; snapshotCreatedAt: Date; }>; } \| undefined`                                                                                                                                                                                                                                                                              | Yes      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `settings`          | `{ allowObjectAcl: boolean; defaultTier: StorageClass; lifecycleRules?: BucketLifecycleRule[]; dataMigration?: Omit<BucketMigration, 'enabled'>; ttlConfig?: BucketTtl; customDomain?: string; softDelete: BucketSoftDelete; deleteProtection: boolean; corsRules: BucketCorsRule[]; additionalHeaders?: GetBucketInfoApiResponseBody['additional_http_headers']; notifications?: BucketNotification; shares: BucketShares; }` | Yes      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `sizeInfo`          | `{ numberOfObjects: number \| undefined; size: number \| undefined; numberOfObjectsAllVersions: number \| undefined; }`                                                                                                                                                                                                                                                                                                        | Yes      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ### `ListBucketsOptions`
 
@@ -830,15 +830,15 @@ type Bucket = {
 };
 ```
 
-| Property         | Type                                                                                                                                           | Required | Description |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------- |
-| `name`           | `string`                                                                                                                                       | Yes      |             |
-| `creationDate`   | `Date`                                                                                                                                         | Yes      |             |
-| `regions`        | `string[]`                                                                                                                                     | No       |             |
-| `type`           | `BucketType`                                                                                                                                   | No       |             |
-| `visibility`     | `BucketVisibility`                                                                                                                             | No       |             |
-| `softDeleteInfo` | `\{ enabled: boolean; retentionDays: number; \}`                                                                                               | No       |             |
-| `forkInfo`       | `\{ hasChildren: boolean; parents: Array&lt;\{ bucketName: string; forkCreatedAt: Date; snapshot: string; snapshotCreatedAt: Date; \}&gt;; \}` | No       |             |
+| Property         | Type                                                                                                                                 | Required | Description |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------- | ----------- |
+| `name`           | `string`                                                                                                                             | Yes      |             |
+| `creationDate`   | `Date`                                                                                                                               | Yes      |             |
+| `regions`        | `string[]`                                                                                                                           | No       |             |
+| `type`           | `BucketType`                                                                                                                         | No       |             |
+| `visibility`     | `BucketVisibility`                                                                                                                   | No       |             |
+| `softDeleteInfo` | `{ enabled: boolean; retentionDays: number; }`                                                                                       | No       |             |
+| `forkInfo`       | `{ hasChildren: boolean; parents: Array<{ bucketName: string; forkCreatedAt: Date; snapshot: string; snapshotCreatedAt: Date; }>; }` | No       |             |
 
 ### `BucketOwner`
 
@@ -872,19 +872,19 @@ type UpdateBucketOptions = {
 };
 ```
 
-| Property                  | Type                                        | Required | Description                               |
-| ------------------------- | ------------------------------------------- | -------- | ----------------------------------------- |
-| `access`                  | `'public' \| 'private'`                     | No       |                                           |
-| `allowObjectAcl`          | `boolean`                                   | No       |                                           |
-| `defaultTier`             | `StorageClass`                              | No       |                                           |
-| `disableDirectoryListing` | `boolean`                                   | No       |                                           |
-| `locations`               | `BucketLocations`                           | No       |                                           |
-| `cacheControl`            | `string`                                    | No       |                                           |
-| `customDomain`            | `string`                                    | No       |                                           |
-| `enableAdditionalHeaders` | `boolean`                                   | No       |                                           |
-| `softDelete`              | `BucketSoftDelete`                          | No       |                                           |
-| `enableDeleteProtection`  | `boolean`                                   | No       | **Deprecated.** Use `softDelete` instead. |
-| `config`                  | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |                                           |
+| Property                  | Type                                  | Required | Description                               |
+| ------------------------- | ------------------------------------- | -------- | ----------------------------------------- |
+| `access`                  | `'public' \| 'private'`               | No       |                                           |
+| `allowObjectAcl`          | `boolean`                             | No       |                                           |
+| `defaultTier`             | `StorageClass`                        | No       |                                           |
+| `disableDirectoryListing` | `boolean`                             | No       |                                           |
+| `locations`               | `BucketLocations`                     | No       |                                           |
+| `cacheControl`            | `string`                              | No       |                                           |
+| `customDomain`            | `string`                              | No       |                                           |
+| `enableAdditionalHeaders` | `boolean`                             | No       |                                           |
+| `softDelete`              | `BucketSoftDelete`                    | No       |                                           |
+| `enableDeleteProtection`  | `boolean`                             | No       | **Deprecated.** Use `softDelete` instead. |
+| `config`                  | `Omit<TigrisStorageConfig, 'bucket'>` | No       |                                           |
 
 ### `UpdateBucketResponse`
 
@@ -1020,11 +1020,11 @@ type SetBucketCorsOptions = {
 };
 ```
 
-| Property   | Type                                        | Required | Description |
-| ---------- | ------------------------------------------- | -------- | ----------- |
-| `config`   | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |             |
-| `override` | `boolean`                                   | No       |             |
-| `rules`    | `BucketCorsRule[]`                          | Yes      |             |
+| Property   | Type                                  | Required | Description |
+| ---------- | ------------------------------------- | -------- | ----------- |
+| `config`   | `Omit<TigrisStorageConfig, 'bucket'>` | No       |             |
+| `override` | `boolean`                             | No       |             |
+| `rules`    | `BucketCorsRule[]`                    | Yes      |             |
 
 ### `SetBucketLifecycleOptions`
 
@@ -1035,10 +1035,10 @@ type SetBucketLifecycleOptions = {
 };
 ```
 
-| Property         | Type                                        | Required | Description |
-| ---------------- | ------------------------------------------- | -------- | ----------- |
-| `lifecycleRules` | `BucketLifecycleRule[]`                     | Yes      |             |
-| `config`         | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |             |
+| Property         | Type                                  | Required | Description |
+| ---------------- | ------------------------------------- | -------- | ----------- |
+| `lifecycleRules` | `BucketLifecycleRule[]`               | Yes      |             |
+| `config`         | `Omit<TigrisStorageConfig, 'bucket'>` | No       |             |
 
 ### `SetBucketTtlOptions`
 
@@ -1049,10 +1049,10 @@ type SetBucketTtlOptions = {
 };
 ```
 
-| Property    | Type                                        | Required | Description |
-| ----------- | ------------------------------------------- | -------- | ----------- |
-| `ttlConfig` | `BucketTtl`                                 | No       |             |
-| `config`    | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |             |
+| Property    | Type                                  | Required | Description |
+| ----------- | ------------------------------------- | -------- | ----------- |
+| `ttlConfig` | `BucketTtl`                           | No       |             |
+| `config`    | `Omit<TigrisStorageConfig, 'bucket'>` | No       |             |
 
 ### `SetBucketMigrationOptions`
 
@@ -1063,10 +1063,10 @@ type SetBucketMigrationOptions = {
 };
 ```
 
-| Property        | Type                                        | Required | Description |
-| --------------- | ------------------------------------------- | -------- | ----------- |
-| `dataMigration` | `BucketMigration`                           | No       |             |
-| `config`        | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |             |
+| Property        | Type                                  | Required | Description |
+| --------------- | ------------------------------------- | -------- | ----------- |
+| `dataMigration` | `BucketMigration`                     | No       |             |
+| `config`        | `Omit<TigrisStorageConfig, 'bucket'>` | No       |             |
 
 ### `SetBucketNotificationsOptions`
 
@@ -1078,11 +1078,11 @@ type SetBucketNotificationsOptions = {
 };
 ```
 
-| Property             | Type                                        | Required | Description |
-| -------------------- | ------------------------------------------- | -------- | ----------- |
-| `config`             | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |             |
-| `notificationConfig` | `BucketNotification`                        | Yes      |             |
-| `override`           | `boolean`                                   | No       |             |
+| Property             | Type                                  | Required | Description |
+| -------------------- | ------------------------------------- | -------- | ----------- |
+| `config`             | `Omit<TigrisStorageConfig, 'bucket'>` | No       |             |
+| `notificationConfig` | `BucketNotification`                  | Yes      |             |
+| `override`           | `boolean`                             | No       |             |
 
 ### `BucketCorsRule`
 
@@ -1123,15 +1123,15 @@ type BucketLifecycleRule = {
 };
 ```
 
-| Property       | Type                                      | Required | Description |
-| -------------- | ----------------------------------------- | -------- | ----------- |
-| `id`           | `string`                                  | No       |             |
-| `enabled`      | `boolean`                                 | No       |             |
-| `storageClass` | `Exclude&lt;StorageClass, 'STANDARD'&gt;` | No       |             |
-| `days`         | `number`                                  | No       |             |
-| `date`         | `string`                                  | No       |             |
-| `expiration`   | `BucketLifecycleExpiration`               | No       |             |
-| `filter`       | `BucketLifecycleFilter`                   | No       |             |
+| Property       | Type                                | Required | Description |
+| -------------- | ----------------------------------- | -------- | ----------- |
+| `id`           | `string`                            | No       |             |
+| `enabled`      | `boolean`                           | No       |             |
+| `storageClass` | `Exclude<StorageClass, 'STANDARD'>` | No       |             |
+| `days`         | `number`                            | No       |             |
+| `date`         | `string`                            | No       |             |
+| `expiration`   | `BucketLifecycleExpiration`         | No       |             |
+| `filter`       | `BucketLifecycleFilter`             | No       |             |
 
 ### `BucketTtl`
 
@@ -1220,9 +1220,9 @@ type BucketNotificationBasicAuth = BucketNotificationBase & {
 };
 ```
 
-| Property | Type                                                       | Required | Description |
-| -------- | ---------------------------------------------------------- | -------- | ----------- |
-| `auth`   | `\{ username: string; password: string; token?: never; \}` | Yes      |             |
+| Property | Type                                                     | Required | Description |
+| -------- | -------------------------------------------------------- | -------- | ----------- |
+| `auth`   | `{ username: string; password: string; token?: never; }` | Yes      |             |
 
 ### `BucketNotificationTokenAuth`
 
@@ -1236,9 +1236,9 @@ type BucketNotificationTokenAuth = BucketNotificationBase & {
 };
 ```
 
-| Property | Type                                                       | Required | Description |
-| -------- | ---------------------------------------------------------- | -------- | ----------- |
-| `auth`   | `\{ token: string; username?: never; password?: never; \}` | Yes      |             |
+| Property | Type                                                     | Required | Description |
+| -------- | -------------------------------------------------------- | -------- | ----------- |
+| `auth`   | `{ token: string; username?: never; password?: never; }` | Yes      |             |
 
 ## Soft Delete {#soft-delete}
 
@@ -1476,9 +1476,9 @@ type RestoreBucketOptions = {
 };
 ```
 
-| Property | Type                                        | Required | Description |
-| -------- | ------------------------------------------- | -------- | ----------- |
-| `config` | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |             |
+| Property | Type                                  | Required | Description |
+| -------- | ------------------------------------- | -------- | ----------- |
+| `config` | `Omit<TigrisStorageConfig, 'bucket'>` | No       |             |
 
 ### `RestoreBucketResponse`
 
@@ -1699,9 +1699,9 @@ type GetBucketObjectLockOptions = {
 };
 ```
 
-| Property | Type                                        | Required | Description |
-| -------- | ------------------------------------------- | -------- | ----------- |
-| `config` | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |             |
+| Property | Type                                  | Required | Description |
+| -------- | ------------------------------------- | -------- | ----------- |
+| `config` | `Omit<TigrisStorageConfig, 'bucket'>` | No       |             |
 
 ### `EnableBucketObjectLockOptions`
 
@@ -1711,9 +1711,9 @@ type EnableBucketObjectLockOptions = {
 };
 ```
 
-| Property | Type                                        | Required | Description |
-| -------- | ------------------------------------------- | -------- | ----------- |
-| `config` | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |             |
+| Property | Type                                  | Required | Description |
+| -------- | ------------------------------------- | -------- | ----------- |
+| `config` | `Omit<TigrisStorageConfig, 'bucket'>` | No       |             |
 
 ### `EnableBucketObjectLockResponse`
 
@@ -1737,9 +1737,9 @@ type SetBucketDefaultRetentionOptions = {
 };
 ```
 
-| Property | Type                                        | Required | Description |
-| -------- | ------------------------------------------- | -------- | ----------- |
-| `config` | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |             |
+| Property | Type                                  | Required | Description |
+| -------- | ------------------------------------- | -------- | ----------- |
+| `config` | `Omit<TigrisStorageConfig, 'bucket'>` | No       |             |
 
 ### `SetBucketDefaultRetentionResponse`
 
@@ -1894,10 +1894,10 @@ type CreateBucketSnapshotOptions = {
 };
 ```
 
-| Property | Type                                        | Required | Description |
-| -------- | ------------------------------------------- | -------- | ----------- |
-| `name`   | `string`                                    | No       |             |
-| `config` | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |             |
+| Property | Type                                  | Required | Description |
+| -------- | ------------------------------------- | -------- | ----------- |
+| `name`   | `string`                              | No       |             |
+| `config` | `Omit<TigrisStorageConfig, 'bucket'>` | No       |             |
 
 ### `CreateBucketSnapshotResponse`
 
@@ -1921,11 +1921,11 @@ type ListBucketSnapshotsOptions = {
 };
 ```
 
-| Property          | Type                                        | Required | Description |
-| ----------------- | ------------------------------------------- | -------- | ----------- |
-| `config`          | `Omit&lt;TigrisStorageConfig, 'bucket'&gt;` | No       |             |
-| `paginationToken` | `string`                                    | No       |             |
-| `limit`           | `number`                                    | No       |             |
+| Property          | Type                                  | Required | Description |
+| ----------------- | ------------------------------------- | -------- | ----------- |
+| `config`          | `Omit<TigrisStorageConfig, 'bucket'>` | No       |             |
+| `paginationToken` | `string`                              | No       |             |
+| `limit`           | `number`                              | No       |             |
 
 ### `ListBucketSnapshotsResponse`
 
@@ -2085,15 +2085,15 @@ interface ClientUploadRequest {
 }
 ```
 
-| Property         | Type                                        | Required | Description                                                                                                       |
-| ---------------- | ------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| `action`         | `UploadAction`                              | Yes      |                                                                                                                   |
-| `name`           | `string`                                    | Yes      |                                                                                                                   |
-| `contentType`    | `string`                                    | No       | **Deprecated.** This property is no longer used by the server handler. Will be removed in the next major version. |
-| `uploadId`       | `string`                                    | No       |                                                                                                                   |
-| `parts`          | `number[]`                                  | No       |                                                                                                                   |
-| `partIds`        | `Array&lt;\{ [key: number]: string; \}&gt;` | No       |                                                                                                                   |
-| `allowOverwrite` | `boolean`                                   | No       | Sent by the client as `false` to complete the upload only if no object exists at `name`.                          |
+| Property         | Type                                | Required | Description                                                                                                       |
+| ---------------- | ----------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| `action`         | `UploadAction`                      | Yes      |                                                                                                                   |
+| `name`           | `string`                            | Yes      |                                                                                                                   |
+| `contentType`    | `string`                            | No       | **Deprecated.** This property is no longer used by the server handler. Will be removed in the next major version. |
+| `uploadId`       | `string`                            | No       |                                                                                                                   |
+| `parts`          | `number[]`                          | No       |                                                                                                                   |
+| `partIds`        | `Array<{ [key: number]: string; }>` | No       |                                                                                                                   |
+| `allowOverwrite` | `boolean`                           | No       | Sent by the client as `false` to complete the upload only if no object exists at `name`.                          |
 
 ### `UploadAction`
 

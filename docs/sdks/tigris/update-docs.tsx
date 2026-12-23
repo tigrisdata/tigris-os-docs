@@ -53,7 +53,7 @@ function stripRepeatedJsDoc(text: string, hasTable: boolean): string {
   const repeated = hasTable
     ? /^( {4})?\/\*\*[\s\S]*?\*\/\n/gm
     : /^\/\*\*[\s\S]*?\*\/\n/gm;
-  return text.replace(repeated, "").replace(/^declare\s+/, "");
+  return text.replace(repeated, "");
 }
 
 function getTagDocs(node: ts.Node): string[] {
@@ -262,7 +262,10 @@ function extractTypes(src: ts.SourceFile): Map<string, TypeInfo> {
       const members = extractMembers(stmt, src);
       types.set(name, {
         name,
-        text: stripRepeatedJsDoc(printNode(stmt, src), members.length > 0),
+        text: stripRepeatedJsDoc(
+          printNode(stmt, src),
+          members.length > 0,
+        ).replace(/^declare\s+/, ""),
         jsdoc: getJsDoc(stmt),
         deprecated: hasDeprecatedTag(stmt),
         members,
@@ -273,7 +276,10 @@ function extractTypes(src: ts.SourceFile): Map<string, TypeInfo> {
       const members = extractMembers(stmt, src);
       types.set(name, {
         name,
-        text: stripRepeatedJsDoc(printNode(stmt, src), members.length > 0),
+        text: stripRepeatedJsDoc(
+          printNode(stmt, src),
+          members.length > 0,
+        ).replace(/^declare\s+/, ""),
         jsdoc: getJsDoc(stmt),
         deprecated: hasDeprecatedTag(stmt),
         members,
@@ -554,14 +560,8 @@ function renderDeprecated(dep: string | true | undefined): string {
 }
 
 function escapeForMdx(text: string): string {
-  // Collapse multi-line types to single line and escape MDX-sensitive chars
-  return text
-    .replace(/\n\s*/g, " ")
-    .replace(/\{/g, "\\{")
-    .replace(/\}/g, "\\}")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/\|/g, "\\|");
+  // Inside a code span in a table, only the pipe needs an escape
+  return text.replace(/\n\s*/g, " ").replace(/\|/g, "\\|");
 }
 
 function renderMembersTable(members: MemberInfo[]): string {

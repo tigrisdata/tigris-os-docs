@@ -181,6 +181,7 @@ put(path: string, body: string | ReadableStream | Blob | Buffer, options?: PutOp
 | allowOverwrite     | No           | Whether to allow overwriting the object. Default is `true`.                                                                                             |
 | contentType        | No           | Set the content type of the object. If not provided, the content type will be inferred from the extension of the path.                                  |
 | contentDisposition | No           | Set the content disposition of the object. Possible values are `inline` and `attachment`. Default is `inline`. Use `attachment` for downloadable files. |
+| metadata           | No           | User metadata to store with the object, as string key-value pairs: `{ owner: 'alice' }`.                                                                |
 | multipart          | No           | Pass `multipart: true` when uploading large objects. It will split the object into multiple parts and upload them in parallel.                          |
 | abortController    | No           | An AbortController instance to abort the upload.                                                                                                        |
 | onUploadProgress   | No           | Callback to track upload progress: `onUploadProgress({loaded: number, total: number, percentage: number})`.                                             |
@@ -225,6 +226,9 @@ const result = await put("large.mp4", fileStream, {
 ```
 
 #### Prevent overwriting
+
+With `allowOverwrite: false`, `put` returns a `File already exists` error if the
+object exists, even if another client created it moments earlier.
 
 ```ts
 const result = await put("config.json", configuration, {
@@ -495,14 +499,13 @@ list(options?: ListOptions): Promise<TigrisStorageResponse<ListResponse, Error>>
 
 #### `options`
 
-| **Parameter**                             | **Required** | **Values**                                                                      |
-| ----------------------------------------- | ------------ | ------------------------------------------------------------------------------- |
-| delimiter                                 | No           | A delimiter is a character that you use to group keys.                          |
-| prefix                                    | No           | Limits the items to keys that begin with the specified prefix.                  |
-| limit                                     | No           | The maximum number of objects to return. By default, returns up to 100 objects. |
-| paginationToken                           | No           | The pagination token to continue listing objects from the previous request.     |
-| config                                    | No           | A configuration object to override the                                          |
-| [default configuration](#authentication). |
+| **Parameter**   | **Required** | **Values**                                                                        |
+| --------------- | ------------ | --------------------------------------------------------------------------------- |
+| delimiter       | No           | A delimiter is a character that you use to group keys.                            |
+| prefix          | No           | Limits the items to keys that begin with the specified prefix.                    |
+| limit           | No           | The maximum number of objects to return. By default, returns up to 1,000 objects. |
+| paginationToken | No           | The pagination token to continue listing objects from the previous request.       |
+| config          | No           | A configuration object to override the [default configuration](#authentication).  |
 
 In case of successful `list`, the `data` property will be set to the list of
 objects and contains the following properties:
@@ -713,13 +716,15 @@ createBucket(bucketName: string, options?: CreateBucketOptions): Promise<TigrisS
 
 #### `options`
 
-| **Parameter**        | **Required** | **Values**                                                                                                                                    |
-| -------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| enableSnapshot       | No           | Enable snapshot functionality for the bucket. Default is `false`.                                                                             |
-| enableObjectLock     | No           | Enable [Object Lock](#object-lock). Also enables snapshots. Cannot be disabled later or combined with `sourceBucketName`. Default is `false`. |
-| sourceBucketName     | No           | The name of the source bucket to fork from.                                                                                                   |
-| sourceBucketSnapshot | No           | The snapshot version of the source bucket to fork from.                                                                                       |
-| config               | No           | A configuration object to override the [default configuration](#authentication).                                                              |
+| **Parameter**            | **Required** | **Values**                                                                                                                                                                                                 |
+| ------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| enableSnapshot           | No           | Enable snapshot functionality for the bucket. Default is `false`.                                                                                                                                          |
+| enableObjectLock         | No           | Enable [Object Lock](#object-lock). Also enables snapshots. Cannot be disabled later or combined with `sourceBucketName`. Default is `false`.                                                              |
+| sourceBucketName         | No           | The name of the source bucket to fork from.                                                                                                                                                                |
+| sourceBucketSnapshot     | No           | The snapshot version of the source bucket to fork from.                                                                                                                                                    |
+| enableGlobalUserMetadata | No           | Replicate object [user metadata](/docs/objects/global-user-metadata/) to every region. Cannot be changed after creation and does not apply to forks. Default is `false`.                                   |
+| softDelete               | No           | Enable [soft delete](/docs/buckets/soft-delete/) with `{ enabled: true, retentionDays }`, where `retentionDays` is 7 to 90. Takes a few seconds to apply. Objects deleted before then cannot be recovered. |
+| config                   | No           | A configuration object to override the [default configuration](#authentication).                                                                                                                           |
 
 In case of successful `createBucket`, the `data` property will be set and
 contains the following properties:

@@ -158,7 +158,9 @@ function extractMembers(
     for (const m of membersNode) {
       if (ts.isPropertySignature(m) && m.name) {
         const memberName = m.name.getText(src);
-        const memberType = m.type ? printNode(m.type, src) : "unknown";
+        const memberType = m.type
+          ? printNode(m.type, src).replace(/\/\*\*[\s\S]*?\*\/\s*/g, "")
+          : "unknown";
         members.push({
           name: memberName,
           type: memberType,
@@ -531,14 +533,8 @@ function renderDeprecated(dep: string | true | undefined): string {
 }
 
 function escapeForMdx(text: string): string {
-  // Collapse multi-line types to single line and escape MDX-sensitive chars
-  return text
-    .replace(/\n\s*/g, " ")
-    .replace(/\{/g, "\\{")
-    .replace(/\}/g, "\\}")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/\|/g, "\\|");
+  // Inside a code span in a table, only the pipe needs an escape
+  return text.replace(/\n\s*/g, " ").replace(/\|/g, "\\|");
 }
 
 function renderMembersTable(members: MemberInfo[]): string {

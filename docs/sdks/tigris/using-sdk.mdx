@@ -499,14 +499,13 @@ list(options?: ListOptions): Promise<TigrisStorageResponse<ListResponse, Error>>
 
 #### `options`
 
-| **Parameter**   | **Required** | **Values**                                                                                                                                                                               |
-| --------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| delimiter       | No           | A delimiter is a character that you use to group keys.                                                                                                                                   |
-| prefix          | No           | Limits the items to keys that begin with the specified prefix.                                                                                                                           |
-| limit           | No           | The maximum number of objects to return. By default, returns up to 1,000 objects.                                                                                                        |
-| paginationToken | No           | The pagination token to continue listing objects from the previous request.                                                                                                              |
-| includeMetadata | No           | Return each object's user metadata as `metadata`. Outside the bucket's location, the listing is empty unless the bucket has [global user metadata](/docs/objects/global-user-metadata/). |
-| config          | No           | A configuration object to override the [default configuration](#authentication).                                                                                                         |
+| **Parameter**   | **Required** | **Values**                                                                        |
+| --------------- | ------------ | --------------------------------------------------------------------------------- |
+| delimiter       | No           | A delimiter is a character that you use to group keys.                            |
+| prefix          | No           | Limits the items to keys that begin with the specified prefix.                    |
+| limit           | No           | The maximum number of objects to return. By default, returns up to 1,000 objects. |
+| paginationToken | No           | The pagination token to continue listing objects from the previous request.       |
+| config          | No           | A configuration object to override the [default configuration](#authentication).  |
 
 In case of successful `list`, the `data` property will be set to the list of
 objects and contains the following properties:

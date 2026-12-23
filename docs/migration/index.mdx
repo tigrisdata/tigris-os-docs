@@ -216,6 +216,42 @@ for obj in remaining.get("Contents", []):
 </TabItem>
 </Tabs>
 
+## Skip patterns
+
+Use skip patterns to keep objects that you do not need in Tigris, such as
+temporary files, out of the migration. Tigris never copies an object from the
+source bucket if its key matches a pattern:
+
+```bash
+tigris buckets set-migration my-bucket \
+  --bucket source-bucket \
+  --endpoint https://<source-endpoint> \
+  --region <source-region> \
+  --access-key <key> \
+  --secret-key <secret> \
+  --skip-patterns 'tmp/*,*.tmp'
+```
+
+Skip patterns only affect copies from the source bucket into Tigris:
+
+- When a client reads a matching key that Tigris does not have, Tigris serves it
+  from the source bucket every time.
+- With write-through, a write to a matching key goes to the source bucket and is
+  not copied into Tigris.
+- Without write-through, writes go straight into Tigris, whatever the patterns.
+
+:::note
+
+Each `set-migration` call replaces all migration settings, so a call without
+`--skip-patterns` clears the existing patterns.
+
+:::
+
+See [`tigris buckets set-migration`](/docs/cli/buckets/set-migration) for the
+pattern syntax and limits. You can also set patterns in the **Skip patterns**
+field of the Dashboard migration settings, or with `skipPatterns` in the
+TypeScript SDK's `setBucketMigration`.
+
 ## Copying object ACLs
 
 By default, Tigris configures access control on migrated objects to match the

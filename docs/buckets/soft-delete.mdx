@@ -87,9 +87,7 @@ Host: t3.storage.dev
 X-Tigris-Soft-Delete: 30
 ```
 
-The Go SDK and the CLI take the retention window as an argument instead. The
-TypeScript SDK has no soft-delete option on bucket creation, so it sets the
-window after the bucket exists.
+The SDKs and the CLI take the retention window as an argument instead.
 
 <Tabs groupId="languages">
 <TabItem value="go" label="Go">
@@ -135,8 +133,25 @@ if err != nil {
 </TabItem>
 <TabItem value="ts" label="TypeScript">
 
-`createBucket` has no soft-delete option, so turn it on with `updateBucket`
-after the bucket exists:
+`createBucket` takes a `softDelete` option in `@tigrisdata/storage` 3.24.0 and
+later:
+
+```ts
+import { createBucket } from "@tigrisdata/storage";
+
+await createBucket("my-bucket", {
+  softDelete: { enabled: true, retentionDays: 30 },
+});
+```
+
+:::note
+
+The setting takes a few seconds to apply. An object deleted right after
+`createBucket` returns is deleted for good.
+
+:::
+
+For a bucket that already exists, use `updateBucket`:
 
 ```ts
 import { updateBucket } from "@tigrisdata/storage";
@@ -146,8 +161,9 @@ await updateBucket("my-bucket", {
 });
 ```
 
-`retentionDays` must be between 7 and 90. The API enforces the range, not the
-SDK, so an out-of-range value fails on the request rather than at the call site.
+`retentionDays` must be between 7 and 90. `createBucket` returns an error for an
+out-of-range value without sending a request. `updateBucket` does not check the
+range, so the API rejects the request.
 
 </TabItem>
 <TabItem value="python" label="Python">

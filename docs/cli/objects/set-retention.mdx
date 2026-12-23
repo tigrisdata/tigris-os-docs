@@ -1,0 +1,62 @@
+# tigris objects set-retention
+
+Set or extend the retention of an object version on a bucket with
+[Object Lock](/docs/buckets/object-lock/). The version cannot be deleted until
+the retention date passes.
+
+**Alias:** `sr`
+
+## Usage
+
+```bash
+tigris objects set-retention <bucket> [key] [flags]
+t3 o sr <bucket> [key] [flags]
+```
+
+If the bucket argument contains the full path (e.g.
+`t3://my-bucket/report.pdf`), the `key` argument can be omitted. Without
+`--version-id`, the command acts on the current version.
+
+Anyone who can set a retention can extend it in the same mode. To shorten a
+`governance` retention or change its mode, pass `--bypass-governance`. This
+needs the `s3:BypassGovernanceRetention` permission.
+
+A `compliance` retention can only be extended. Nobody can shorten or remove it,
+so the command shows the date and asks you to confirm.
+
+## Arguments
+
+| Name     | Required | Description                                          |
+| -------- | -------- | ---------------------------------------------------- |
+| `bucket` | Yes      | Bucket name, or a full path (`t3://bucket/key`)      |
+| `key`    | No       | Object key. Omit if `bucket` contains the full path. |
+
+## Flags
+
+| Name                  | Required | Default | Description                                                                                                                                          |
+| --------------------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--mode`, `-m`        | Yes      | —       | Retention mode. Options: `governance` (callers with `s3:BypassGovernanceRetention` can lift it early), `compliance` (nobody can)                     |
+| `--until`, `-u`       | No       | —       | Keep the version until this date, in ISO 8601 (e.g. `2027-01-31`, read as midnight UTC, or `2027-01-31T12:00:00Z`). Mutually exclusive with `--days` |
+| `--days`, `-d`        | No       | —       | Keep the version for this many days from now. Mutually exclusive with `--until`                                                                      |
+| `--version-id`        | No       | —       | Object version to lock. Omit to lock the current version                                                                                             |
+| `--bypass-governance` | No       | —       | Allow shortening a `governance` retention or changing its mode. Needs the `s3:BypassGovernanceRetention` permission                                  |
+| `--yes`, `-y`         | No       | —       | Skip the confirmation prompt                                                                                                                         |
+| `--format`            | No       | `table` | Output format. Options: `json`, `table`, `xml`                                                                                                       |
+
+Pass exactly one of `--until` or `--days`.
+
+## Examples
+
+```bash
+# Keep the current version for 30 days
+tigris objects set-retention my-bucket report.pdf --mode governance --days 30
+
+# Keep it until a date, using a t3:// path
+tigris objects set-retention t3://my-bucket/report.pdf --mode governance --until 2027-01-31
+
+# Lock a specific version in compliance mode
+tigris objects set-retention my-bucket report.pdf --version-id abc123 --mode compliance --until 2030-01-01
+
+# Shorten a governance retention
+tigris objects set-retention my-bucket report.pdf --mode governance --days 1 --bypass-governance
+```

@@ -1,0 +1,43 @@
+# tigris buckets object-lock
+
+Manage [Object Lock](/docs/buckets/object-lock/) on a bucket. Object Lock
+protects object versions from deletion with a retention date or a legal hold.
+Once it is enabled on a bucket, it cannot be disabled.
+
+**Alias:** `ol`
+
+## Usage
+
+```bash
+tigris buckets object-lock <operation> [flags]
+t3 b ol <operation> [flags]
+```
+
+## Commands
+
+| Command            | Description                                                               |
+| ------------------ | ------------------------------------------------------------------------- |
+| [`get`](get)       | Show whether Object Lock is enabled on a bucket and its default retention |
+| [`enable`](enable) | Enable Object Lock on an existing bucket                                  |
+| [`set`](set)       | Set or remove the default retention for new object versions               |
+
+To create a bucket with Object Lock, use
+[`buckets create --enable-object-lock`](/docs/cli/buckets/create). To lock a
+single version, use [`objects set-retention`](/docs/cli/objects/set-retention)
+and [`objects set-legal-hold`](/docs/cli/objects/set-legal-hold).
+
+## Examples
+
+```bash
+# Show the Object Lock configuration
+tigris buckets object-lock get my-bucket
+
+# Enable Object Lock on a bucket that has snapshots
+tigris buckets object-lock enable my-bucket
+
+# Keep every new version for 30 days in governance mode
+tigris buckets object-lock set my-bucket --mode governance --days 30
+
+# Remove the default retention
+tigris buckets object-lock set my-bucket --mode none
+```

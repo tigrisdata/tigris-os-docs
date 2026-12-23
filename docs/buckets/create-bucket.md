@@ -51,13 +51,16 @@ be changed after creation. See
 
 To create a bucket using the Tigris Dashboard, follow these steps:
 
-1. Go to [storage.new](https://storage.new/).
-2. Enter a unique bucket name. ([Rules](./bucket-rules.md))
-3. Choose the bucket location type.
-4. Choose the default tier for the bucket.
-5. Click **Create Bucket**.
+1. In the [Tigris Dashboard](https://console.storage.dev), go to **Buckets** and
+   click **New bucket**.
+2. Select **Start fresh**.
+3. Enter a unique bucket name. ([Rules](./bucket-rules.md))
+4. Expand **Advanced settings**.
+5. Choose the bucket location type.
+6. Choose the default tier for the bucket.
+7. Click **Create bucket**.
 
-![Create Tigris Bucket](/img/create-bucket.png)
+![Create bucket dialog with Advanced settings expanded, showing the bucket locations and storage tiers](/img/create-bucket.png)
 
 ## Creating a bucket using the AWS CLI
 

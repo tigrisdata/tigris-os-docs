@@ -1,0 +1,47 @@
+# tigris buckets object-lock enable
+
+Enable [Object Lock](/docs/buckets/object-lock/) on an existing bucket. Object
+Lock cannot be disabled afterwards, so the command asks you to confirm.
+
+**Alias:** `e`
+
+## Usage
+
+```bash
+tigris buckets object-lock enable <name> [flags]
+t3 b ol e <name> [flags]
+```
+
+The bucket must have snapshots enabled first. Enable them with
+[`buckets enable-snapshots`](/docs/cli/buckets/enable-snapshots). Object Lock
+cannot be enabled on a fork, on a bucket that has merge sources, or on a bucket
+that uses data migration.
+
+On a bucket that already has Object Lock, the command does nothing, and the
+default retention of the bucket stays as it is. To create a new bucket with
+Object Lock, use
+[`buckets create --enable-object-lock`](/docs/cli/buckets/create).
+
+## Arguments
+
+| Name   | Required | Description |
+| ------ | -------- | ----------- |
+| `name` | Yes      | Bucket name |
+
+## Flags
+
+| Name          | Required | Default | Description                             |
+| ------------- | -------- | ------- | --------------------------------------- |
+| `--yes`, `-y` | No       | —       | Skip the confirmation prompt            |
+| `--format`    | No       | `table` | Output format. Options: `json`, `table` |
+
+## Examples
+
+```bash
+# Enable snapshots, then Object Lock
+tigris buckets enable-snapshots my-bucket
+tigris buckets object-lock enable my-bucket
+
+# Skip the confirmation in a script
+tigris buckets object-lock enable my-bucket --yes
+```

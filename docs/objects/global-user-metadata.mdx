@@ -1,3 +1,6 @@
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
 # Global User Metadata
 
 User metadata is the set of `x-amz-meta-*` values stored with an object at
@@ -14,9 +17,9 @@ runs.
 
 ## Enabling global replication of user metadata
 
-Create the bucket with the `X-Tigris-Global-User-Metadata: true` header. Every
-object written to it then has its user metadata copied into the global index as
-part of normal replication.
+Create the bucket with the `X-Tigris-Global-User-Metadata: true` header, or with
+the matching CLI or TypeScript SDK option. Every object written to it then has
+its user metadata copied into the global index as part of normal replication.
 
 :::note
 
@@ -26,12 +29,34 @@ target of a merge.
 
 :::
 
+<Tabs groupId="languages">
+<TabItem value="curl" label="curl" default>
+
 ```bash
 curl -X PUT "https://t3.storage.dev/my-bucket" \
   --aws-sigv4 "aws:amz:auto:s3" \
   --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
   -H "X-Tigris-Global-User-Metadata: true"
 ```
+
+</TabItem>
+<TabItem value="ts" label="TypeScript">
+
+```ts
+import { createBucket } from "@tigrisdata/storage";
+
+await createBucket("my-bucket", { enableGlobalUserMetadata: true });
+```
+
+</TabItem>
+<TabItem value="cli" label="CLI">
+
+```bash
+tigris buckets create my-bucket --global-user-metadata
+```
+
+</TabItem>
+</Tabs>
 
 Partners that provision buckets through the
 [provisioning API](/docs/partner-integrations/api/tigris-provisioning/) set

@@ -193,11 +193,17 @@ set_bucket_soft_delete(s3, "my-bucket", False)
 <TabItem value="cli" label="CLI">
 
 ```bash
+tigris buckets create my-bucket --soft-delete --retention-days 30
+```
+
+For a bucket that already exists, use `buckets set`:
+
+```bash
 tigris buckets set my-bucket --soft-delete enable --retention-days 30
 ```
 
 `--retention-days` is required when enabling, and must be between 7 and 90. Turn
-it back off with `--soft-delete disable`:
+soft delete back off with `--soft-delete disable`:
 
 ```bash
 tigris buckets set my-bucket --soft-delete disable

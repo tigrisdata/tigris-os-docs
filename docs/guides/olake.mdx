@@ -1,7 +1,7 @@
 ---
 description:
   "Use Tigris as an OLake Go destination: write database tables as Parquet files
-  to a Tigris bucket through the Tigris S3 endpoint."
+  to a Tigris bucket through Tigris's S3 endpoint."
 keywords:
   [
     olake,
@@ -22,8 +22,8 @@ that writes Apache Iceberg tables or Parquet files to object storage. It
 supports Incremental Sync, Change Data Capture (CDC), and stateful, resumable
 syncs.
 
-This guide writes Parquet files from a database to a Tigris bucket through the
-Tigris S3 endpoint.
+This guide writes Parquet files from a database to a Tigris bucket through
+Tigris's S3 endpoint.
 
 ## Prerequisites
 
@@ -51,7 +51,7 @@ In the config folder, create `destination.json`:
 }
 ```
 
-`s3_endpoint` and `s3_region` are the Tigris-specific parts. Put the bucket name
+`s3_endpoint` and `s3_region` are specific to Tigris. Put the bucket name
 without `s3://`.
 
 Check the destination. Replace `[SOURCE-TYPE]` with your source, for example

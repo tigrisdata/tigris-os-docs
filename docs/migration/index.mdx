@@ -216,6 +216,33 @@ for obj in remaining.get("Contents", []):
 </TabItem>
 </Tabs>
 
+## Skip patterns
+
+To keep objects such as temporary files out of Tigris, add
+`--skip-patterns 'tmp/*,*.tmp'` to the `set-migration` command, fill in **Skip
+patterns** in the Dashboard migration settings, or set
+`dataMigration.skipPatterns` in the TypeScript SDK's `setBucketMigration`. Reads
+of matching keys that Tigris does not have come from the source bucket every
+time. See [`set-migration`](/docs/cli/buckets/set-migration) for the pattern
+syntax, limits, and effect on writes.
+
+:::note
+
+`tigris buckets migrate` waits until every object that it finds is in Tigris, so
+it does not finish if the path contains skipped objects. Run it on prefixes that
+contain no skipped objects.
+
+:::
+
+:::warning
+
+Skipped objects may exist only in the source bucket. Before you disable
+migration or decommission the source bucket, remove the patterns that match
+objects you still need, run `tigris buckets migrate`, and check that it
+completes without failures.
+
+:::
+
 ## Copying object ACLs
 
 By default, Tigris configures access control on migrated objects to match the

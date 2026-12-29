@@ -179,7 +179,7 @@ To enable anonymous directory listing on a bucket:
   the "Disable Directory Listing" switch. The toggle is intentionally inverted —
   turning it **off** is what **enables** public listing.
 
-  ![Disable Directory Listing toggle in Tigris Console](./settings/switch-dir-enable.png)
+  ![Disable Directory Listing toggle in Tigris Console](./settings/disable-directory-listing.webp)
 
 ## Custom domain
 

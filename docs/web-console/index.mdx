@@ -46,7 +46,7 @@ Each bucket has a default storage tier. Pick one based on access patterns:
 - **Infrequent Access** — lower cost for data accessed less often.
 - **Archive** — lowest cost; objects need a restore step (~1 hour) before
   access.
-- **Archive Instant Retrieval** — low cost with no restore step.
+- **Instant retrieval archive** — low cost with no restore step.
 
 Override the tier per object at upload time using the S3 storage class
 (`STANDARD`, `STANDARD_IA`, `GLACIER`, `GLACIER_IR`). See
@@ -54,7 +54,7 @@ Override the tier per object at upload time using the S3 storage class
 
 ## Configure bucket settings
 
-Open a bucket and click **Settings** to configure:
+Open a bucket, click **More**, then click **Bucket settings** to configure:
 
 - **Public / Private Access** — set the default ACL for the bucket, and
   optionally enable per-object ACLs. See
@@ -63,25 +63,26 @@ Open a bucket and click **Settings** to configure:
 - **Snapshots and Forks** — capture **whole-bucket point-in-time snapshots** and
   create zero-copy forks of them. Enable snapshots when you create a bucket, or
   switch an existing bucket between Regular and Snapshot under **Storage
-  Settings**. See
+  settings**. See
   [Bucket Snapshots and Forks](/docs/buckets/snapshots-and-forks/).
 - **Bucket Sharing** — share a bucket with other organization members or outside
   collaborators. See [Bucket Sharing](/docs/buckets/sharing/).
-- **Bucket Location**, **Cache Control**, **TTL**, **Object Lifecycle**,
-  **Custom Domains**, **CORS**, **Object Notifications**, and **Deletion
-  Protection**.
+- **Bucket locations**, **Storage tier**, **Cache control**, **Object Lock**,
+  **Lifecycle rules**, **Soft delete**, **Custom domains**, **CORS**, and
+  **Notifications**.
 
 For the full list, see [Bucket Settings](/docs/buckets/settings/).
 
 ## Migrate from another S3 provider
 
-On a bucket's **Settings** page in the Web Console you can configure a **shadow
-bucket** that lazily migrates data from your existing S3-compatible bucket as
-it's accessed, with no upfront copy. With **write-through mode** enabled, new
-writes are mirrored back to the source so you can roll back until you're ready
-to cut over.
+On a bucket's **Data management** settings tab in the Web Console you can
+configure a **shadow bucket** that lazily migrates data from your existing
+S3-compatible bucket as it's accessed, with no upfront copy. With
+**write-through mode** enabled, new writes are mirrored back to the source so
+you can roll back until you're ready to cut over.
 
-Open a bucket → **Settings** → **Enable Data Migration** → provide the source
+Open a bucket, click **More**, then click **Bucket settings**. Select the **Data
+management** tab, turn on **Enable data migration**, and provide the source
 endpoint and credentials.
 
 See [Migrate to Tigris](/docs/migration/) and the provider-specific guides:

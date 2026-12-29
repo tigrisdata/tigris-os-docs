@@ -1,3 +1,12 @@
+---
+title: "Boto3 S3 client: custom endpoint and presigned URLs"
+sidebar_label: "AWS Python SDK"
+description:
+  "Python S3 examples for Tigris with boto3: set endpoint_url and
+  addressing_style, upload and download files, use AWS profiles, and presign
+  URLs."
+---
+
 # AWS Python SDK
 
 import CodeBlock from "@theme/CodeBlock";
@@ -11,6 +20,9 @@ endpoint set to Tigris at [https://t3.storage.dev](https://t3.storage.dev). Also
 ensure that the addressing style is set to `virtual`.
 
 ```python
+import boto3
+from botocore.config import Config
+
 # Create S3 service client
 svc = boto3.client(
     's3',

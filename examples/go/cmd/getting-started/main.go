@@ -4,6 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"time"
@@ -100,19 +101,25 @@ func main() {
 	// Download file
 	fmt.Println("Download file:")
 
-	file, err = os.Create("bar.txt")
-	if err != nil {
-		log.Printf("Couldn't create file to download. Here's why: %v", err)
-		return
-	}
-	defer file.Close()
-
-	_, err = svc.GetObject(ctx, &s3.GetObjectInput{
+	object, err := svc.GetObject(ctx, &s3.GetObjectInput{
 		Bucket: aws.String(bucketName),
 		Key:    aws.String("bar.txt"),
 	})
 	if err != nil {
 		log.Printf("Couldn't download file. Here's why: %v", err)
+		return
+	}
+	defer object.Body.Close()
+
+	downloaded, err := os.Create("downloaded-bar.txt")
+	if err != nil {
+		log.Printf("Couldn't create file to download. Here's why: %v", err)
+		return
+	}
+	defer downloaded.Close()
+
+	if _, err = io.Copy(downloaded, object.Body); err != nil {
+		log.Printf("Couldn't write downloaded file. Here's why: %v", err)
 		return
 	}
 	fmt.Println("File downloaded.")

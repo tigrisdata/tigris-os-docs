@@ -21,7 +21,7 @@ const javascript = `import { S3Client, paginateListBuckets } from "@aws-sdk/clie
 const S3 = new S3Client({
   region: "auto",
   endpoint: "https://t3.storage.dev",
-  s3ForcePathStyle: false,
+  forcePathStyle: false,
 });
 
 const listBuckets = async () => {

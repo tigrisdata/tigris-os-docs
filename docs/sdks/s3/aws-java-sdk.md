@@ -1,3 +1,11 @@
+---
+title: "AWS SDK for Java v2: S3Client and S3Presigner"
+sidebar_label: "AWS Java SDK"
+description:
+  "Java examples for S3-compatible storage on Tigris: Maven dependency, S3Client
+  with a custom endpoint, list buckets, and presigned URLs with S3Presigner."
+---
+
 # AWS Java SDK
 
 This guide assumes that you have followed the steps in the

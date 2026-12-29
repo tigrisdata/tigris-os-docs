@@ -37,7 +37,7 @@ import { createReadStream } from "node:fs";
 const s3 = new S3Client({
   region: "auto",
   endpoint: "https://t3.storage.dev",
-  s3ForcePathStyle: false, // virtual-hosted-style
+  forcePathStyle: false, // virtual-hosted-style
   credentials: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,

@@ -182,6 +182,96 @@
       "permanent": true
     },
     {
+      "source": "/docs/caching.md",
+      "destination": "/docs/objects/caching.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/training/geesefs-linux.md",
+      "destination": "/docs/training/tigrisfs.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/buckets/multi-region.md",
+      "destination": "/docs/buckets/locations.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/objects/object_regions.md",
+      "destination": "/docs/buckets/locations.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/objects/consistency.md",
+      "destination": "/docs/buckets/locations.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/pricing.md",
+      "destination": "https://www.tigrisdata.com/pricing/",
+      "permanent": true
+    },
+    {
+      "source": "/docs/pricing/compare.md",
+      "destination": "https://www.tigrisdata.com/pricing/",
+      "permanent": true
+    },
+    {
+      "source": "/docs/pricing/faqs.md",
+      "destination": "https://www.tigrisdata.com/pricing/",
+      "permanent": true
+    },
+    {
+      "source": "/docs/get-started.md",
+      "destination": "/docs/index.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/cli/buckets/set-ttl.md",
+      "destination": "/docs/cli/buckets/lifecycle/create.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/cli/buckets/set-transition.md",
+      "destination": "/docs/cli/buckets/lifecycle/create.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/cli/forks.md",
+      "destination": "/docs/cli/buckets.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/cli/forks/list.md",
+      "destination": "/docs/cli/buckets/list.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/cli/forks/create.md",
+      "destination": "/docs/cli/buckets/create.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/mcp/local.md",
+      "destination": "/docs/mcp.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/mcp/remote.md",
+      "destination": "/docs/mcp.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/quickstarts/mcp.md",
+      "destination": "/docs/mcp.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/:path(about|changelog|legal/.+|partner-integrations/api|partner-integrations/api/.+).md",
+      "destination": "/docs/:path/",
+      "permanent": false
+    },
+    {
       "source": "/docs/",
       "has": [
         {
@@ -194,7 +284,7 @@
       "statusCode": 307
     },
     {
-      "source": "/docs/:path+/",
+      "source": "/docs/:path((?!about/|changelog/|legal/|partner-integrations/api/).+)/",
       "has": [
         {
           "type": "header",
@@ -218,7 +308,7 @@
       "statusCode": 307
     },
     {
-      "source": "/docs/:path+/",
+      "source": "/docs/:path((?!about/|changelog/|legal/|partner-integrations/api/).+)/",
       "has": [
         {
           "type": "header",

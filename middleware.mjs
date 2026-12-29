@@ -22,6 +22,12 @@ const AGENT_UA_PATTERNS = [
   /\bJinaBot\b/i,
 ];
 
+// Pages with no .md copy, because docusaurus.config.js lists them in the
+// llms-txt plugin's excludeRoutes. Serve the HTML page to agents instead of a
+// redirect to a .md file that does not exist. vercel.json repeats this list.
+const HTML_ONLY =
+  /^\/docs\/(about|changelog|legal|partner-integrations\/api)(\/|$)/;
+
 export const config = {
   matcher: "/docs/:path*",
 };
@@ -71,7 +77,7 @@ export default function middleware(request) {
     return next();
   }
 
-  if (isAgent(request)) {
+  if (isAgent(request) && !HTML_ONLY.test(pathname)) {
     return rewriteToMarkdown(pathname, request.url);
   }
 

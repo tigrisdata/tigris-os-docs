@@ -183,6 +183,7 @@ const config = {
             "/docs/partner-integrations/api/**",
             "/docs/markdown-page/",
             "/docs/search/", // has a noindex tag
+            "/docs/get-started/", // redirects to /docs/
             "/docs/about/**",
           ],
         },

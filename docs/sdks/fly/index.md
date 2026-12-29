@@ -1,3 +1,11 @@
+---
+title: "Tigris on Fly.io: create and manage storage buckets"
+sidebar_label: "How to Manage Tigris Buckets with Fly.io"
+description:
+  "Create a Tigris bucket for your Fly.io app with fly storage create, make
+  buckets public, add a custom domain, and open the Tigris console."
+---
+
 # How to Manage Tigris Buckets with Fly.io
 
 Tigris is a globally distributed, multi-cloud object storage service with

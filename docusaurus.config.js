@@ -214,7 +214,7 @@ const config = {
           includePages: false,
           // These pages get no .md copy. Keep the list in step with HTML_ONLY
           // in middleware.mjs and the redirects in vercel.json, or agents that
-          // ask for Markdown get a 404.
+          // ask for Markdown get a 404. scripts/check-agent-routes.mjs checks this.
           excludeRoutes: [
             "/docs/legal/**",
             "/docs/changelog/**",

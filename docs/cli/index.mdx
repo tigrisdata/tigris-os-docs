@@ -140,3 +140,90 @@ To test that your credentials have access to a specific bucket:
 tigris credentials test
 tigris credentials test --bucket my-bucket
 ```
+
+## Command reference
+
+- General: [`tigris init`](/docs/cli/init/),
+  [`tigris configure`](/docs/cli/configure/),
+  [`tigris whoami`](/docs/cli/whoami/), [`tigris usage`](/docs/cli/usage/),
+  [`tigris logout`](/docs/cli/logout/), [`tigris ls`](/docs/cli/ls/),
+  [`tigris mk`](/docs/cli/mk/), [`tigris touch`](/docs/cli/touch/),
+  [`tigris stat`](/docs/cli/stat/), [`tigris presign`](/docs/cli/presign/),
+  [`tigris bundle`](/docs/cli/bundle/), [`tigris cp`](/docs/cli/cp/),
+  [`tigris mv`](/docs/cli/mv/), [`tigris rm`](/docs/cli/rm/),
+  [`tigris update`](/docs/cli/update/),
+  [`tigris telemetry`](/docs/cli/telemetry/)
+- [`tigris login`](/docs/cli/login/): [`select`](/docs/cli/login/select/),
+  [`oauth`](/docs/cli/login/oauth/),
+  [`credentials`](/docs/cli/login/credentials/)
+- [`tigris credentials`](/docs/cli/credentials/):
+  [`test`](/docs/cli/credentials/test/),
+  [`temporary`](/docs/cli/credentials/temporary/)
+- [`tigris organizations`](/docs/cli/organizations/):
+  [`list`](/docs/cli/organizations/list/),
+  [`create`](/docs/cli/organizations/create/),
+  [`select`](/docs/cli/organizations/select/),
+  [`delete`](/docs/cli/organizations/delete/)
+- [`tigris buckets`](/docs/cli/buckets/): [`list`](/docs/cli/buckets/list/),
+  [`create`](/docs/cli/buckets/create/), [`rebase`](/docs/cli/buckets/rebase/),
+  [`merge`](/docs/cli/buckets/merge/), [`get`](/docs/cli/buckets/get/),
+  [`delete`](/docs/cli/buckets/delete/),
+  [`restore`](/docs/cli/buckets/restore/), [`purge`](/docs/cli/buckets/purge/),
+  [`set`](/docs/cli/buckets/set/),
+  [`enable-snapshots`](/docs/cli/buckets/enable-snapshots/),
+  [`disable-snapshots`](/docs/cli/buckets/disable-snapshots/),
+  [`set-migration`](/docs/cli/buckets/set-migration/),
+  [`migrate`](/docs/cli/buckets/migrate/),
+  [`set-locations`](/docs/cli/buckets/set-locations/),
+  [`set-notifications`](/docs/cli/buckets/set-notifications/),
+  [`set-cors`](/docs/cli/buckets/set-cors/), [`share`](/docs/cli/buckets/share/)
+- [`tigris buckets lifecycle`](/docs/cli/buckets/lifecycle/):
+  [`list`](/docs/cli/buckets/lifecycle/list/),
+  [`create`](/docs/cli/buckets/lifecycle/create/),
+  [`edit`](/docs/cli/buckets/lifecycle/edit/)
+- [`tigris buckets object-lock`](/docs/cli/buckets/object-lock/):
+  [`get`](/docs/cli/buckets/object-lock/get/),
+  [`enable`](/docs/cli/buckets/object-lock/enable/),
+  [`set`](/docs/cli/buckets/object-lock/set/)
+- [`tigris snapshots`](/docs/cli/snapshots/):
+  [`list`](/docs/cli/snapshots/list/), [`take`](/docs/cli/snapshots/take/),
+  [`delete`](/docs/cli/snapshots/delete/)
+- [`tigris objects`](/docs/cli/objects/): [`list`](/docs/cli/objects/list/),
+  [`list-versions`](/docs/cli/objects/list-versions/),
+  [`get`](/docs/cli/objects/get/), [`put`](/docs/cli/objects/put/),
+  [`delete`](/docs/cli/objects/delete/),
+  [`set-access`](/docs/cli/objects/set-access/),
+  [`info`](/docs/cli/objects/info/),
+  [`set-retention`](/docs/cli/objects/set-retention/),
+  [`set-legal-hold`](/docs/cli/objects/set-legal-hold/),
+  [`restore`](/docs/cli/objects/restore/),
+  [`restore-info`](/docs/cli/objects/restore-info/),
+  [`restore-deleted`](/docs/cli/objects/restore-deleted/),
+  [`purge`](/docs/cli/objects/purge/)
+- [`tigris access-keys`](/docs/cli/access-keys/):
+  [`list`](/docs/cli/access-keys/list/),
+  [`create`](/docs/cli/access-keys/create/),
+  [`delete`](/docs/cli/access-keys/delete/),
+  [`get`](/docs/cli/access-keys/get/), [`set`](/docs/cli/access-keys/set/),
+  [`assign`](/docs/cli/access-keys/assign/),
+  [`rotate`](/docs/cli/access-keys/rotate/),
+  [`attach-policy`](/docs/cli/access-keys/attach-policy/),
+  [`detach-policy`](/docs/cli/access-keys/detach-policy/),
+  [`list-policies`](/docs/cli/access-keys/list-policies/)
+- [`tigris iam`](/docs/cli/iam/):
+- [`tigris iam policies`](/docs/cli/iam/policies/):
+  [`list`](/docs/cli/iam/policies/list/), [`get`](/docs/cli/iam/policies/get/),
+  [`create`](/docs/cli/iam/policies/create/),
+  [`edit`](/docs/cli/iam/policies/edit/),
+  [`delete`](/docs/cli/iam/policies/delete/),
+  [`link-key`](/docs/cli/iam/policies/link-key/),
+  [`unlink-key`](/docs/cli/iam/policies/unlink-key/),
+  [`list-keys`](/docs/cli/iam/policies/list-keys/)
+- [`tigris iam users`](/docs/cli/iam/users/):
+  [`list`](/docs/cli/iam/users/list/), [`invite`](/docs/cli/iam/users/invite/),
+  [`revoke-invitation`](/docs/cli/iam/users/revoke-invitation/),
+  [`update-role`](/docs/cli/iam/users/update-role/),
+  [`remove`](/docs/cli/iam/users/remove/)
+- [`tigris iam teams`](/docs/cli/iam/teams/):
+  [`list`](/docs/cli/iam/teams/list/), [`create`](/docs/cli/iam/teams/create/),
+  [`edit`](/docs/cli/iam/teams/edit/)

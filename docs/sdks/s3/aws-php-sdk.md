@@ -1,7 +1,9 @@
 ---
+title: "AWS SDK for PHP v3: S3 putObject and presigned URLs"
+sidebar_label: "AWS PHP SDK"
 description:
-  "AWS SDK for PHP v3 examples for Tigris: create an S3Client with a custom
-  endpoint, list buckets, and upload and download objects."
+  "PHP S3 examples for Tigris: create an S3Client with a custom endpoint, upload
+  with putObject and SourceFile, and presign with createPresignedRequest."
 ---
 
 # AWS PHP SDK

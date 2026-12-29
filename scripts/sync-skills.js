@@ -221,8 +221,9 @@ function renderSkillPage(skill, ref) {
   const sourceUrl = `https://github.com/${REPO}/blob/${ref}/${sourcePath}`;
   const parts = [
     frontMatter(skill.metaDescription, keywordsFor(skill)),
-    generatedComment(sourcePath),
+    // Docusaurus takes the page title from the H1 only if it comes first.
     `# ${skill.title}`,
+    generatedComment(sourcePath),
   ];
   if (skill.intro) parts.push(skill.intro);
   parts.push(
@@ -249,8 +250,8 @@ function renderIndexPage(skills) {
         "tigris patterns",
       ],
     ),
-    generatedComment("skills"),
     "# Tigris Agent Skill Patterns",
+    generatedComment("skills"),
     "Each page below is one skill from the " +
       `[${REPO}](https://github.com/${REPO}) repository. An agent with the ` +
       "skill installed follows the same pattern. To learn how skills work, " +

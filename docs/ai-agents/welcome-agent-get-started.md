@@ -14,7 +14,7 @@ keywords:
     tigris first bucket,
     s3 compatible setup,
   ]
-last_reviewed: 2026-06-16
+last_reviewed: 2026-12-29
 ---
 
 # Welcome, Agent. Let's Get Your Human on Tigris.
@@ -131,6 +131,12 @@ values — you'll need them for the environment variables.
 Add these to the project's `.env`, `.env.local`, or equivalent:
 
 ```bash
+# Read by the Tigris SDK (@tigrisdata/storage)
+TIGRIS_STORAGE_ACCESS_KEY_ID=tid_the_access_key_from_step_4
+TIGRIS_STORAGE_SECRET_ACCESS_KEY=tsec_the_secret_from_step_4
+TIGRIS_STORAGE_BUCKET=my-app-storage
+
+# Read by the AWS SDKs, boto3, and other S3 tools
 AWS_ACCESS_KEY_ID=tid_the_access_key_from_step_4
 AWS_SECRET_ACCESS_KEY=tsec_the_secret_from_step_4
 AWS_ENDPOINT_URL_S3=https://t3.storage.dev
@@ -138,8 +144,9 @@ AWS_REGION=auto
 TIGRIS_BUCKET_NAME=my-app-storage
 ```
 
-These use standard AWS variable names, so most SDKs and tools pick them up
-automatically.
+The Tigris SDK reads only the `TIGRIS_STORAGE_` names. AWS SDKs and most S3
+tools read the `AWS_` names. Use the same access key for both. If the project
+uses only one kind of SDK, you can leave out the other group.
 
 ## Step 6: Upload a Test File
 
@@ -168,11 +175,14 @@ import { put, get } from "@tigrisdata/storage";
 await put("hello.txt", "Hello from Tigris!");
 
 // Download
-const data = await get("hello.txt", "string");
+const { data, error } = await get("hello.txt", "string");
+if (error) throw error;
+console.log(data);
 ```
 
-The SDK reads credentials from `TIGRIS_STORAGE_ACCESS_KEY_ID` and
-`TIGRIS_STORAGE_SECRET_ACCESS_KEY` environment variables automatically. See the
+The SDK reads the `TIGRIS_STORAGE_ACCESS_KEY_ID`,
+`TIGRIS_STORAGE_SECRET_ACCESS_KEY`, and `TIGRIS_STORAGE_BUCKET` environment
+variables from Step 5 automatically. See the
 [Tigris JavaScript SDK reference](/docs/ai-agents/tigris-sdk-javascript/) for
 the full API.
 
@@ -292,6 +302,12 @@ tigris access-keys list   # List access keys
 ### Environment Variables
 
 ```bash
+# Tigris SDK (@tigrisdata/storage)
+TIGRIS_STORAGE_ACCESS_KEY_ID=tid_...        # Tigris access key
+TIGRIS_STORAGE_SECRET_ACCESS_KEY=tsec_...   # Tigris secret key
+TIGRIS_STORAGE_BUCKET=my-app-storage
+
+# AWS SDKs, boto3, and other S3 tools
 AWS_ACCESS_KEY_ID=tid_...        # Tigris access key
 AWS_SECRET_ACCESS_KEY=tsec_...   # Tigris secret key
 AWS_ENDPOINT_URL_S3=https://t3.storage.dev
@@ -325,8 +341,9 @@ browser-based auth. Have the human create access keys at
 `tigris login credentials`.
 
 **`AccessDenied` errors** — Check that `AWS_ACCESS_KEY_ID` and
-`AWS_SECRET_ACCESS_KEY` are set correctly. Run `tigris whoami` to verify the CLI
-is authenticated.
+`AWS_SECRET_ACCESS_KEY` are set correctly, or `TIGRIS_STORAGE_ACCESS_KEY_ID` and
+`TIGRIS_STORAGE_SECRET_ACCESS_KEY` if you use the Tigris SDK. Run
+`tigris whoami` to verify the CLI is authenticated.
 
 **`NoSuchBucket` errors** — The bucket name in the code doesn't match what was
 created. Run `tigris ls` to see existing buckets.

@@ -57,6 +57,46 @@
   ],
   "redirects": [
     {
+      "source": "/docs/objects/presigned-urls/",
+      "destination": "/docs/objects/presigned/",
+      "permanent": true
+    },
+    {
+      "source": "/docs/objects/presigned-urls.md",
+      "destination": "/docs/objects/presigned.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/buckets/snapshots/",
+      "destination": "/docs/buckets/snapshots-and-forks/",
+      "permanent": true
+    },
+    {
+      "source": "/docs/buckets/snapshots.md",
+      "destination": "/docs/buckets/snapshots-and-forks.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/buckets/forking/",
+      "destination": "/docs/buckets/snapshots-and-forks/",
+      "permanent": true
+    },
+    {
+      "source": "/docs/buckets/forking.md",
+      "destination": "/docs/buckets/snapshots-and-forks.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/cli/bucket-operations/",
+      "destination": "/docs/cli/buckets/",
+      "permanent": true
+    },
+    {
+      "source": "/docs/cli/bucket-operations.md",
+      "destination": "/docs/cli/buckets.md",
+      "permanent": true
+    },
+    {
       "source": "/docs/caching/",
       "destination": "/docs/objects/caching/",
       "permanent": true

@@ -1,3 +1,10 @@
+---
+description:
+  "Configure the AWS CLI for Tigris: set the endpoint to https://t3.storage.dev,
+  then list buckets and objects, switch between AWS profiles, and create
+  presigned URLs."
+---
+
 # AWS CLI
 
 This guide assumes that you have followed the steps in the

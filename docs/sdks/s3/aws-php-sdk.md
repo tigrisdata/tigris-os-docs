@@ -1,3 +1,9 @@
+---
+description:
+  "AWS SDK for PHP v3 examples for Tigris: create an S3Client with a custom
+  endpoint, list buckets, and upload and download objects."
+---
+
 # AWS PHP SDK
 
 This guide assumes that you have followed the steps in the

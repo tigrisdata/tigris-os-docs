@@ -297,6 +297,7 @@ const sidebars = {
         {
           type: "category",
           label: "Languages & Frameworks",
+          link: { type: "doc", id: "quickstarts/index" },
           collapsible: true,
           collapsed: true,
           items: [
@@ -566,6 +567,7 @@ const sidebars = {
         {
           type: "category",
           label: "Buckets",
+          link: { type: "doc", id: "buckets/index" },
           items: [
             "buckets/create-bucket",
             "buckets/bucket-rules",
@@ -585,6 +587,7 @@ const sidebars = {
         {
           type: "category",
           label: "Objects",
+          link: { type: "doc", id: "objects/index" },
           items: [
             "objects/tiers",
             "objects/caching",
@@ -846,7 +849,9 @@ const sidebars = {
       label: "SDKs",
       collapsible: true,
       collapsed: true,
+      link: { type: "doc", id: "sdks/index" },
       items: [
+        "examples/index",
         {
           type: "category",
           label: "Tigris SDK",

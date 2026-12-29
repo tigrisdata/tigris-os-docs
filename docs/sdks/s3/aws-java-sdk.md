@@ -1,3 +1,9 @@
+---
+description:
+  "AWS SDK for Java v2 examples for Tigris: build an S3Client with a custom
+  endpoint, list buckets, and generate presigned GET URLs with S3Presigner."
+---
+
 # AWS Java SDK
 
 This guide assumes that you have followed the steps in the

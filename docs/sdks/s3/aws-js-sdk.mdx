@@ -1,3 +1,10 @@
+---
+description:
+  "AWS SDK for JavaScript v3 examples for Tigris: create an S3Client with a
+  custom endpoint, upload and list objects, and call getSignedUrl for GET and
+  PUT."
+---
+
 # AWS JavaScript SDK
 
 import CodeBlock from "@theme/CodeBlock";
@@ -8,7 +15,7 @@ available.
 
 You may continue to use the AWS JS SDK as you normally would, but with the
 endpoint set to Tigris at [https://t3.storage.dev](https://t3.storage.dev). Also
-make sure that `s3ForcePathStyle` is set to `false`.
+make sure that `forcePathStyle` is set to `false`.
 
 ```js
 import { S3Client } from "@aws-sdk/client-s3";
@@ -17,7 +24,7 @@ const S3 = new S3Client({
   region: "auto",
   endpoint: "https://t3.storage.dev",
   // highlight-start
-  s3ForcePathStyle: false,
+  forcePathStyle: false,
   // highlight-end
 });
 ```

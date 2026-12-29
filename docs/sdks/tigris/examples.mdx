@@ -1,3 +1,9 @@
+---
+description:
+  "Tigris Storage SDK examples for Next.js: show and download files, upload
+  through your server, and upload from the browser with presigned URLs."
+---
+
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 
@@ -8,6 +14,15 @@ some ready examples available at
 [our community repo](https://github.com/tigrisdata-community/storage-sdk-examples).
 Something missing there that you'd like to see? Let us know and we'll be more
 than happy to add in examples.
+
+The server examples read your credentials and bucket name from these environment
+variables. Set them in your `.env` file before you run the examples:
+
+```bash
+TIGRIS_STORAGE_ACCESS_KEY_ID=tid_access_key_id
+TIGRIS_STORAGE_SECRET_ACCESS_KEY=tsec_secret_access_key
+TIGRIS_STORAGE_BUCKET=bucket_name
+```
 
 ## Viewing and downloading files
 
@@ -61,14 +76,11 @@ export async function GET(
 <TabItem value="client" label="Client">
 
 ```tsx
-import Image from "next/image";
-
-export default function Avatar() {
-  const { user } = getUserData();
-
+// avatar is the name of the object in your bucket, such as "jane.png"
+export default function Avatar({ avatar }: { avatar: string }) {
   return (
-    <Image
-      src={`/api/avatar?avatar=${encodeURIComponent(user.avatar)}`}
+    <img
+      src={`/api/avatar?avatar=${encodeURIComponent(avatar)}`}
       alt="Avatar"
       width={100}
       height={100}
@@ -126,7 +138,7 @@ export default function Upload() {
     if (file) {
       const formData = new FormData();
       formData.append("file", file);
-      fetch("/api/test", {
+      fetch("/api/upload", {
         method: "PUT",
         body: formData,
       });
@@ -208,7 +220,11 @@ export default function ClientUpload() {
           }
         },
       });
-      setUrl(result.url);
+      if (result.error) {
+        console.error("Upload failed:", result.error);
+        return;
+      }
+      setUrl(result.data.url);
     }
   };
 

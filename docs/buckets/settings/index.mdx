@@ -92,8 +92,15 @@ You cannot turn Object Lock on or off here. See
 
 Turn on **Enable data migration** to copy objects from another S3-compatible
 bucket, called a shadow bucket, when they are first requested. With **Write
-through** on, Tigris also writes new objects to the source bucket. The source
-bucket must be outside Tigris. See [Data Migration](/docs/migration/).
+through** on, Tigris also writes new objects to the source bucket. See
+[Data Migration](/docs/migration/).
+
+:::note
+
+The source bucket must be outside Tigris. To copy between Tigris buckets, use a
+[bucket fork](/docs/buckets/snapshots-and-forks/) or `aws s3 sync`.
+
+:::
 
 ![Data migration setting](./data-migration.webp)
 
@@ -161,13 +168,19 @@ Click **Delete bucket** and type the bucket name to confirm. You can also delete
 a bucket from the row menu in the bucket list.
 
 - If [soft delete](/docs/buckets/soft-delete/) is off, the dialog asks you to
-  confirm a second time. The bucket and all its objects are then permanently
-  deleted, and you cannot undo this. The bucket name can take up to 15 minutes
-  to become available again. Until then, creating a bucket with that name
-  returns an error.
+  confirm a second time. The bucket name can take up to 15 minutes to become
+  available again. Until then, creating a bucket with that name returns an
+  error.
 - If soft delete is on, click **Soft delete bucket**. You can restore the bucket
   later. Its name stays reserved until you restore the bucket or permanently
   delete it.
+
+:::warning
+
+If soft delete is off, the bucket and all its objects are permanently deleted.
+You cannot undo this.
+
+:::
 
 <img
   src={require("./delete-bucket.webp").default}

@@ -37,10 +37,10 @@ Once these requirements are met, you can enable the custom domain as follows:
 
 1. Navigate to the Tigris Dashboard and select the bucket you want to set a
    custom domain for.
-2. Click on the **Settings** tab.
-3. Scroll down to the **Custom Domains** section.
-4. Enter the custom domain name in the **Custom Domain** field.
-5. Click on the **Save** button to save the changes.
+2. Click **More**, then click **Bucket settings**.
+3. Select the **Custom domains** tab.
+4. Enter the custom domain name in the **Custom domain** field.
+5. Click **Update** to save the changes.
 
 [Learn more](/docs/buckets/settings/) about managing your bucket settings.
 

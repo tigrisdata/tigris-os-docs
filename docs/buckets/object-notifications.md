@@ -7,7 +7,8 @@ deleted for a specific bucket.
 ## Enable Object Notifications via Tigris Dashboard
 
 To enable object notifications, you need to set up a webhook in the Tigris
-Dashboard. This can be done in `Settings` for the bucket.
+Dashboard. Open the bucket, click **More**, then click **Bucket settings** and
+select the **Notifications** tab.
 
 Here's a short video demonstration on enabling object notifications:
 

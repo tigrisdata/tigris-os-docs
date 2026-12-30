@@ -1,109 +1,59 @@
 # Bucket Settings
 
-The Tigris Dashboard lets you configure various settings for your buckets.
-Here's an overview of the settings you can configure:
+To open the settings of a bucket in the
+[Tigris Dashboard](https://console.storage.dev), open the bucket, click
+**More**, then click **Bucket settings**. The settings are grouped into tabs.
+Click **Update** to save the changes on a tab.
 
-- Bucket Sharing: Share buckets between your organization members or outside
-  collaborators.
-- Public / Private Access: Set the default access rules for a bucket.
-- Bucket Location: Set the location type for a bucket to control where your data
-  is stored.
-- Storage Tier: Set the storage tier for a bucket.
-- Bucket Type: Switch a bucket between Regular and Snapshot to enable or disable
-  snapshots and forks.
-- Cache Control: Set the default _Cache-Control_ header for objects in the
-  bucket.
-- Data Migration: Migrate data from one bucket to another (also known as shadow
-  bucket migration).
-- TTL Configuration: Set the default time-to-live (TTL) for objects in the
-  bucket.
-- Object Lifecycle: Set an Object Lifecycle rule for objects in the bucket.
-- Custom Domains: Configure a custom domain to serve your bucket content.
-- Additional Headers: Configure implicit response headers for objects stored in
-  your buckets.
-- CORS Configuration: Configure Cross-Origin Resource Sharing (CORS) rules for
-  your bucket.
-- Object Notifications: Subscribe to events on your buckets.
-- Soft Delete: Keep deleted buckets and objects recoverable for a configurable
-  retention window.
-- Delete This Bucket: Permanently delete a bucket.
+## Access and sharing
 
-## Sharing
+![Access and sharing tab of the bucket settings](./access-and-sharing.webp)
 
-![Bucket Sharing](./sharing-buckets.webp)
+### Sharing
 
-You use Bucket Sharing to share buckets between your organization members or
-outside collaborators. For more information, please see the bucket sharing page:
-[Bucket Sharing](/docs/buckets/sharing/).
+Click **Manage members** to share the bucket with members of your organization,
+Teams, the whole organization, or outside collaborators. You can open the same
+dialog with **More** > **Share bucket** on the bucket page, or from the row menu
+in the bucket list. See [Sharing Buckets](/docs/buckets/sharing/).
 
-## Public / Private Access
+### Public / private access
 
-![Bucket default access](./bucket-default-acl.webp)
+Set the default [access rules](/docs/buckets/public-bucket/) for the bucket,
+either public or private.
 
-Tigris lets you control the [access rules](/docs/buckets/public-bucket/) for a
-bucket. This section lets you set the default access rules for a bucket (either
-public or private). You can optionally enable "Allow Object ACL" to let you
-customize public/private status
-[for individual objects](/docs/objects/acl/#applying-acls-to-objects).
+- **Allow object ACL** lets you set public or private access
+  [for individual objects](/docs/objects/acl/#applying-acls-to-objects).
+- **Disable directory listing** hides the list of objects in a public bucket. It
+  shows only when the bucket is public.
 
-## Bucket Location
+## Storage settings
 
-![Bucket Locations](./bucket-locations.webp)
+### Bucket locations
 
-You can set the location type for your bucket to control where your data is
-stored and how it is replicated across regions. For more information, please see
-the [bucket locations](/docs/buckets/locations/) documentation.
+Set where your data is stored and how it is replicated across regions. See
+[Bucket Locations](/docs/buckets/locations/).
 
-## Storage Tier
+![Bucket locations setting](./bucket-locations.webp)
 
-Select the storage tier for the bucket based on how frequently its data is
-accessed. For more information, see the [Storage Tiers](/docs/objects/tiers/)
-page.
+### Storage tier
 
-![Storage Tier](./storage-tier.webp)
+Select the default tier for new objects: **Standard**, **Infrequent access**,
+**Archive**, or **Instant retrieval archive**. See
+[Storage Tiers](/docs/objects/tiers/).
 
-### Available tiers
+A change applies only to objects uploaded after it. Existing objects stay in the
+tier they were written in until you overwrite or re-upload them. You can also
+[set the tier of each object](/docs/objects/tiers/#setting-object-tier) when you
+upload it.
 
-| Tier                      | Value         | Best for                                                                            |
-| ------------------------- | ------------- | ----------------------------------------------------------------------------------- |
-| Standard                  | `STANDARD`    | Frequently accessed data. High durability, availability, and performance. (Default) |
-| Infrequent Access         | `STANDARD_IA` | Data accessed less often but needing rapid access when required.                    |
-| Archive                   | `GLACIER`     | Long-term archiving of data with infrequent access.                                 |
-| Instant Retrieval Archive | `GLACIER_IR`  | Rarely accessed, long-lived data that still needs millisecond retrieval.            |
+![Storage tier setting](./storage-tier.webp)
 
-### Changing a bucket's storage tier
-
-The storage tier can be changed after a bucket is created under **Bucket
-Settings → Storage Settings**.
-
-Changing the tier applies only to new objects:
-
-- **New objects** — Objects uploaded after the change are stored in the newly
-  selected tier.
-- **Existing objects** — Existing objects are not migrated. They remain in the
-  tier they were written in until they are overwritten or re-uploaded.
-
-You can also set the storage tier for individual objects when you upload them.
-For more information, see
-[Storage Tiers: Setting object tier](/docs/objects/tiers/#setting-object-tier).
-
-### Interaction with snapshots
-
-Snapshots can be enabled on a bucket in any storage tier, both at creation and
-afterward. You can change the storage tier and turn snapshots on or off at the
-same time — the tier and snapshot state are independent, with no restrictions
-between them.
-
-The snapshot toggle is disabled only when:
-
-- The bucket is a fork (has parent buckets).
-- The bucket has dependent forks (child buckets rely on its snapshot state).
-
-## Bucket Type
+### Bucket type
 
 A bucket is either **Regular** or **Snapshot**. Snapshot buckets support
 whole-bucket point-in-time [snapshots](/docs/snapshots/) and zero-copy
-[forks](/docs/forks/).
+[forks](/docs/forks/), in every storage tier. To change the type, turn **Enable
+snapshot** on or off. You can change the storage tier at the same time.
 
 Some restrictions apply for bucket type changes:
 
@@ -119,143 +69,126 @@ in the bucket.
 
 :::
 
-For more information, see
+A bucket with [Object Lock](/docs/buckets/object-lock/) must stay a Snapshot
+bucket. For more information, see
 [Bucket Snapshots and Forks](/docs/buckets/snapshots-and-forks/).
 
-## Cache Control
+### Cache control
 
-![Cache control](./cache-control.webp)
-
-This lets you set the default `Cache-Control` header for objects in the bucket.
-Tigris will set some
+Set the default `Cache-Control` header for objects in the bucket. Without it,
+Tigris sets some
 [cache control headers by default](/docs/objects/caching/#cache-headers) for
-public objects, but you can set an implicit default here.
+public objects.
 
-## Data Migration
+## Data management
 
-![Shadow bucket migration](./shadow-bucket-migration.webp)
+### Object Lock
 
-You can migrate data from another S3-compatible bucket to Tigris using the
-[data migration](/docs/migration/) feature, also known as shadow bucket
-migration. The source bucket you migrate from is called a shadow bucket. Tigris
-copies data lazily as it's accessed, so there's no upfront transfer. Tigris
-implements the following migration strategy:
+If Object Lock is enabled, set the default retention for new object versions.
+You cannot turn Object Lock on or off here. See
+[Object Lock](/docs/buckets/object-lock/).
 
-1. When an object is requested, it is served from your Tigris bucket if it is
-   found.
-2. If the object is not found in the Tigris bucket, the object will be returned
-   from your source bucket and asynchronously copied to Tigris.
-3. All other operations, including put and delete, continue to work as usual
+### Data migration
 
-If you enable the write-through option, Tigris writes the object to your source
-bucket, then copies it to the Tigris bucket asynchronously. This is useful for
-keeping your source bucket in sync with Tigris.
+Turn on **Enable data migration** to copy objects from another S3-compatible
+bucket, called a shadow bucket, when they are first requested. With **Write
+through** on, Tigris also writes new objects to the source bucket. See
+[Data Migration](/docs/migration/).
 
 :::note
 
-The shadow bucket must be outside Tigris. A Tigris endpoint is rejected with
-`Migration source cannot be Tigris endpoint`. Use a
-[bucket fork](/docs/buckets/snapshots-and-forks/) or `aws s3 sync` to copy
-between Tigris buckets.
+The source bucket must be outside Tigris. To copy between Tigris buckets, use a
+[bucket fork](/docs/buckets/snapshots-and-forks/) or `aws s3 sync`.
 
 :::
 
-## TTL Configuration
+![Data migration setting](./data-migration.webp)
 
-![TTL Configuration](./ttl-configuration.webp)
+### Lifecycle rules
 
-You can set the default time-to-live (TTL) for objects in the bucket. This is
-useful for buckets that contain ephemeral data that should be deleted after a
-certain period of time. For more information see the
-[Object Expiration](/docs/buckets/objects-expiration/) documentation.
+A rule applies to the whole bucket or to a key prefix. It can delete objects
+after a number of days or on a date. See
+[Object Expiration](/docs/buckets/objects-expiration/).
 
-You can configure the following modes:
-
-![TTL configuration: delete anything older than a given date](./ttl-configuration-prune.webp)
-
-You can configure Tigris to delete anything older than a given date. This lets
-you clean up a bucket by deleting old data on the server side.
-
-![TTL configuration: delete anything older than a given duration](./ttl-configuration-maxage.webp)
-
-You can also configure Tigris to automatically delete any object older than a
-given number of days.
-
-## Object Lifecycle
-
-You can set an Object Lifecycle rule for objects in the bucket. This is useful
+A rule can also change the storage tier of objects in the bucket. This is useful
 for buckets that contain lots of old objects that are not accessed that often.
 They can be transitioned to a different storage tier after a certain period of
 time. For more information see the
 [Object Lifecycle](/docs/buckets/object-lifecycle-rules/) documentation.
 
-## Custom Domains
+![Lifecycle rule that changes the tier after 30 days and expires objects after 90 days](./lifecycle-rules.webp)
 
-![Custom domain settings](./bucket-custom-domain.webp)
+### Soft delete
 
-You can configure a custom domain to serve your bucket content. The custom
-domain must have a CNAME record that points to the bucket URL. For example, if
-you own the domain `images.example.com` and bucket `foo-bucket`, the CNAME
-record for `images.example.com` should point to `foo-bucket.t3.tigrisbucket.io`.
+Turn on **Enable soft delete** to keep deleted objects recoverable for a
+retention window of 7 to 90 days. The default is 7 days. A deleted bucket is
+also recoverable. See [Soft Delete](/docs/buckets/soft-delete/).
 
-For more information see the [Custom Domains](/docs/buckets/custom-domain/)
-documentation.
+## Custom domains
 
-## Additional Headers
+Enter a custom domain to serve your bucket content from it. The domain must have
+a CNAME record that points to the bucket URL. See
+[Custom Domains](/docs/buckets/custom-domain/).
 
-![Bucket additional headers](./bucket-additional-headers.webp)
+## CORS and headers
 
-You can configure additional headers for objects stored in your buckets. This
-can be useful when your tools set incorrect headers or you need to set custom
-headers. Right now, the only setting implemented is to set the
-`X-Content-Type-Options` header to `nosniff`, which prevents browsers from
-performing "content sniffing" and guessing the MIME type of the content based on
-the content itself.
+### Additional headers
 
-## CORS Configuration
+Turn on the `X-Content-Type-Options: nosniff` header for objects in the bucket.
+It prevents browsers from guessing the MIME type of the content.
 
-![CORS Configuration](./cors.webp)
+### CORS configuration
 
-You can configure
+Add
 [Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)
-rules for your bucket. This allows you to have a website dynamically fetch data
-from Tigris. For more information see the
-[CORS Configuration](/docs/buckets/cors/) documentation.
+rules, so that a website can fetch data from the bucket. See
+[CORS Configuration](/docs/buckets/cors/).
 
-## Object Notifications
+## Notifications
 
-![Object Notifications](./object-notifications.webp)
+Turn on **Enable object notifications** to send events on objects in the bucket
+to a webhook. See [Object Notifications](/docs/buckets/object-notifications/).
 
-Object notifications allow you to subscribe to events on your buckets. For more
-information see the [Object Notifications](/docs/buckets/object-notifications/)
-documentation. You can configure the following settings:
+- **Webhook URL**: the URL that receives the notifications.
+- **Authentication**: **No authentication**, **Basic authentication**, or
+  **Token**.
+- **Retention**: how long Tigris retries undelivered notifications, from 1 to 7
+  days.
+- **Filter**: a SQL-like query that limits which events Tigris sends. To select
+  event types,
+  [filter on `Event-Type`](/docs/buckets/object-notifications/#filtering).
 
-- Webhook URL: The URL to send the notification to.
-- Authentication type: None, token or password.
-- Filter: SQL style filtering for objects.
+![Notifications tab of the bucket settings](./notifications.webp)
 
-Tigris will notify you on the following events:
+## Deletion settings
 
-- New objects being put into buckets.
-- Existing objects being deleted from buckets.
+### Delete this bucket
 
-## Soft Delete
+Click **Delete bucket** and type the bucket name to confirm. You can also delete
+a bucket from the row menu in the bucket list.
 
-Soft Delete keeps deleted buckets and objects recoverable for a configurable
-retention window (7–90 days, default 7) instead of removing them immediately.
-Within that window you can restore them; after it expires, Tigris purges them
-automatically. Enable it under **Bucket Settings → Data Management**. See the
-[Soft Delete](/docs/buckets/soft-delete/) page for the full feature.
+- If [soft delete](/docs/buckets/soft-delete/) is off, the dialog asks you to
+  confirm a second time. The bucket name can take up to 15 minutes to become
+  available again. Until then, creating a bucket with that name returns an
+  error.
+- If soft delete is on, click **Soft delete bucket**. You can restore the bucket
+  later. Its name stays reserved until you restore the bucket or permanently
+  delete it.
 
-![Delete bucket](./bucket-soft-delete.png)
+:::warning
 
-## Delete This Bucket
+If soft delete is off, the bucket and all its objects are permanently deleted.
+You cannot undo this.
 
-![Delete bucket](./bucket-goodbye.webp)
+:::
 
-You can delete a bucket by clicking the "Delete Bucket" button. This will
-permanently delete all objects in the bucket. This action cannot be undone.
+<img
+  src={require("./delete-bucket.webp").default}
+  alt="Delete bucket dialog"
+  width="400"
+/>
 
-When you delete a bucket, its name will become unavailable for reuse for a few
-minutes while the deletion is processed. If you try to create a new bucket with
-the same name during this time, you will receive an error.
+### Deletion protection
+
+This setting shows only on a bucket that already has it on. Soft delete replaces
+it. After you turn it off, you cannot turn it on again.

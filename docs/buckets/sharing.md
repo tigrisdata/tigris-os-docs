@@ -17,15 +17,15 @@ To share a bucket with another user in your organization:
 
 - Go to the [Tigris Dashboard](https://console.storage.dev).
 - Click on the bucket you want to share.
-- Click on the `Share` button.
+- Click `More`, then click `Share bucket`.
 - Select the users you want to share the bucket with and the role you want to
   assign to them.
 - Click on the `Save changes` button.
 
 The roles you can assign to the users are:
 
-- `Read Only`: The user can read the content of the bucket.
-- `Read Write`: The user can read and write the content of the bucket, but
+- `Read-only`: The user can read the content of the bucket.
+- `Read-write`: The user can read and write the content of the bucket, but
   cannot change its configuration.
 - `Editor`: The user can read and write content and manage bucket configuration,
   including public access and deletion. Editors cannot manage shares or IAM
@@ -49,9 +49,9 @@ To share a bucket with a Team:
 
 - Go to the [Tigris Dashboard](https://console.storage.dev).
 - Click on the bucket you want to share.
-- Click on the `Share` button.
+- Click `More`, then click `Share bucket`.
 - Select the Team you want to share the bucket with and the role you want to
-  assign (`Read Only`, `Read Write`, or `Editor`).
+  assign (`Read-only`, `Read-write`, or `Editor`).
 - Click on the `Save changes` button.
 
 Once the bucket is shared, all members of the Team — including members added
@@ -72,9 +72,9 @@ To share a bucket with all users in your organization:
 
 - Go to the [Tigris Dashboard](https://console.storage.dev).
 - Click on the bucket you want to share.
-- Click on the `Share` button.
-- Modify the "Organization Access" settings to your desired permissions
-  (`Read Only`, `Read Write`, or `Editor`).
+- Click `More`, then click `Share bucket`.
+- In the `Access` field, select the role you want to assign (`Read-only`,
+  `Read-write`, or `Editor`), then select your organization.
 - Click on the `Save changes` button.
 
 Once the bucket is shared, all users in the organization will be able to see it
@@ -97,12 +97,12 @@ To share a bucket with users from another organization:
   organization you want to share the bucket with.
 - Go to the [Tigris Dashboard](https://console.storage.dev).
 - Click on the bucket you want to share.
-- Click on the `Share` button.
-- Expand the `External Sharing` section.
+- Click `More`, then click `Share bucket`.
+- Expand the `External sharing` section.
 - Enter the access key (starts with `tid_`) in the text box.
-- Click "Add External ID" to add the access key ID to the list. It should have
+- Click `Add external ID` to add the access key ID to the list. It should have
   the role `External`.
-- Click on the `Save changes` button at the top of the dialogue.
+- Click on the `Save changes` button.
 
 Once the bucket is shared, the user from the other organization will be able to
 access the bucket using the access key.

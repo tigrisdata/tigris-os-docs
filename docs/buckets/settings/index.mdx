@@ -53,7 +53,7 @@ upload it.
 A bucket is either **Regular** or **Snapshot**. Snapshot buckets support
 whole-bucket point-in-time [snapshots](/docs/snapshots/) and zero-copy
 [forks](/docs/forks/), in every storage tier. To change the type, turn **Enable
-snapshot** on or off.
+snapshot** on or off. You can change the storage tier at the same time.
 
 Some restrictions apply for bucket type changes:
 
@@ -163,7 +163,8 @@ a bucket from the row menu in the bucket list.
 - If [soft delete](/docs/buckets/soft-delete/) is off, the dialog asks you to
   confirm a second time. The bucket and all its objects are then permanently
   deleted, and you cannot undo this. The bucket name can take up to 15 minutes
-  to become available again.
+  to become available again. Until then, creating a bucket with that name
+  returns an error.
 - If soft delete is on, click **Soft delete bucket**. You can restore the bucket
   later. Its name stays reserved until you restore the bucket or permanently
   delete it.

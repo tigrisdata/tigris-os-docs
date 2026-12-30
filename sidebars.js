@@ -504,6 +504,11 @@ const sidebars = {
                 },
                 {
                   type: "doc",
+                  label: "OLake",
+                  id: "guides/olake",
+                },
+                {
+                  type: "doc",
                   label: "Databricks",
                   id: "libraries/databricks/index",
                 },
